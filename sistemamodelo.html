@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarberPRO — Sistema de Barbearia</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #141414;
+    --bg3: #1a1a1a;
+    --bg4: #222222;
+    --border: #2a2a2a;
+    --border2: #333333;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --gold-dim2: rgba(201,168,76,0.22);
+    --text: #f0ece4;
+    --text2: #a09888;
+    --text3: #665e50;
+    --red: #d95555;
+    --red-dim: rgba(217,85,85,0.12);
+    --green: #5a9e6f;
+    --green-dim: rgba(90,158,111,0.12);
+    --blue: #4a7fc1;
+    --blue-dim: rgba(74,127,193,0.12);
+    --radius: 8px;
+    --radius-lg: 14px;
+    --sidebar: 220px;
+    --transition: 0.18s ease;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform 0.25s;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .sidebar-logo .sub { font-size: 10px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+  .sidebar-barbearia {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-barbearia select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    appearance: none;
+  }
+  nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  nav .nav-section { padding: 8px 20px 4px; font-size: 10px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: var(--transition);
+    user-select: none;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--gold); border-left-color: var(--gold); background: var(--gold-dim); }
+  .nav-item .icon { font-size: 16px; width: 18px; text-align: center; }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: var(--sidebar);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title { font-size: 17px; font-weight: 500; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .topbar-date { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .btn-gold {
+    background: var(--gold);
+    color: #1a1200;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .btn-gold:hover { background: var(--gold2); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-danger {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 6px 13px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-sm {
+    background: var(--gold-dim);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 5px 11px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-sm:hover { background: var(--gold); color: #1a1200; }
+
+  #content { padding: 28px; flex: 1; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── DASHBOARD ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 34px; color: var(--text); letter-spacing: 1px; line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .stat-value.gold { color: var(--gold); }
+
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  @media(max-width: 900px){ .dashboard-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 500;
+  }
+  .card-body { padding: 0; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 11px 16px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td strong { color: var(--text); font-weight: 500; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .badge.gold { background: var(--gold-dim); color: var(--gold); }
+  .badge.green { background: var(--green-dim); color: var(--green); }
+  .badge.red { background: var(--red-dim); color: var(--red); }
+  .badge.blue { background: var(--blue-dim); color: var(--blue); }
+  .badge.gray { background: rgba(255,255,255,0.06); color: var(--text3); }
+
+  /* ── AGENDA ── */
+  .agenda-header { display: grid; grid-template-columns: 80px repeat(7, 1fr); gap: 0; }
+  .agenda-day-col { text-align: center; padding: 12px 4px; border-left: 1px solid var(--border); }
+  .agenda-day-col .day-name { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+  .agenda-day-col .day-num { font-size: 20px; font-family: 'Bebas Neue', sans-serif; color: var(--text2); }
+  .agenda-day-col.today .day-num { color: var(--gold); }
+
+  .agenda-body { position: relative; }
+  .agenda-row { display: grid; grid-template-columns: 80px repeat(7, 1fr); border-top: 1px solid var(--border); min-height: 52px; }
+  .agenda-time { padding: 4px 12px 0; font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; white-space: nowrap; }
+  .agenda-cell { border-left: 1px solid var(--border); padding: 3px; position: relative; min-height: 52px; }
+  .agenda-event {
+    background: var(--gold-dim2);
+    border-left: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 4px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    transition: var(--transition);
+  }
+  .agenda-event:hover { background: rgba(201,168,76,0.32); }
+  .agenda-event .ev-name { color: var(--gold2); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agenda-event .ev-sub { color: var(--text3); font-size: 10px; }
+  .agenda-event.green { background: var(--green-dim); border-left-color: var(--green); }
+  .agenda-event.green .ev-name { color: var(--green); }
+  .agenda-event.red { background: var(--red-dim); border-left-color: var(--red); }
+  .agenda-event.red .ev-name { color: var(--red); }
+
+  /* ── MINI AGENDA (sidebar card) ── */
+  .mini-agenda { padding: 14px 16px; }
+  .mini-agenda-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .mini-agenda-item:last-child { border-bottom: none; }
+  .mini-time { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gold); min-width: 44px; margin-top: 1px; }
+  .mini-info .name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .mini-info .detail { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ── FORMS ── */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color var(--transition);
+    resize: vertical;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--gold);
+  }
+  .form-group input::placeholder { color: var(--text3); }
+  .form-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .form-section-title {
+    font-size: 13px; font-weight: 500; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .form-section-title::after {
+    content: '';
+    flex: 1; height: 1px; background: var(--border2);
+  }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 540px; max-width: 96vw;
+    max-height: 88vh;
+    overflow-y: auto;
+    transform: translateY(16px);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15px; font-weight: 500;
+    position: sticky; top: 0; background: var(--bg2); z-index: 1;
+  }
+  .modal-close { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; line-height: 1; padding: 2px; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 22px; }
+  .modal-footer { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ── TOAST ── */
+  #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    min-width: 240px;
+    animation: slideIn 0.2s ease;
+    border-left: 3px solid var(--gold);
+  }
+  .toast.success { border-left-color: var(--green); }
+  .toast.error { border-left-color: var(--red); }
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* ── FINANCEIRO ── */
+  .chart-bar-wrap { padding: 16px 20px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; }
+  .chart-bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .chart-bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--gold) 0%, rgba(201,168,76,0.5) 100%);
+    min-height: 4px;
+    transition: height 0.6s cubic-bezier(.4,0,.2,1);
+    cursor: pointer;
+    position: relative;
+  }
+  .chart-bar:hover::after {
+    content: attr(data-value);
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 4px;
+    padding: 3px 8px; font-size: 11px; color: var(--gold); white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+  .chart-label { font-size: 10px; color: var(--text3); }
+
+  /* ── HISTORICO ── */
+  .historico-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+  .historico-item:last-child { border-bottom: none; }
+  .historico-item:hover { background: rgba(255,255,255,0.02); }
+  .historico-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--gold-dim2); border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--gold);
+    flex-shrink: 0;
+  }
+  .historico-info { flex: 1; min-width: 0; }
+  .historico-name { font-size: 13.5px; font-weight: 500; color: var(--text); }
+  .historico-detail { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .historico-right { text-align: right; flex-shrink: 0; }
+  .historico-valor { font-size: 13px; color: var(--gold); font-family: 'DM Mono', monospace; }
+  .historico-data { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ── PRODUTOS ── */
+  .produto-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: border-color var(--transition);
+  }
+  .produto-card:hover { border-color: var(--border2); }
+  .produto-icon { font-size: 28px; }
+  .produto-nome { font-size: 14px; font-weight: 500; color: var(--text); }
+  .produto-preco { font-size: 18px; font-family: 'Bebas Neue', sans-serif; color: var(--gold); letter-spacing: 1px; }
+  .produto-estoque { font-size: 11px; color: var(--text3); }
+  .produtos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .search-bar input {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    outline: none;
+    flex: 1;
+    min-width: 200px;
+    transition: border-color var(--transition);
+  }
+  .search-bar input:focus { border-color: var(--gold); }
+  .search-bar select {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ── CORTES SUGESTAO ── */
+  .corte-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+    cursor: pointer; transition: border-color var(--transition);
+  }
+  .corte-card:hover { border-color: var(--gold); }
+  .corte-card.selected { border-color: var(--gold); background: var(--gold-dim); }
+  .corte-img {
+    width: 100%; aspect-ratio: 4/3;
+    background: var(--bg4);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+  }
+  .corte-nome { font-size: 13px; font-weight: 500; color: var(--text); }
+  .corte-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .corte-tag { font-size: 10px; color: var(--text3); background: var(--bg4); border-radius: 20px; padding: 2px 7px; }
+  .cortes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
+  .page-header h2 { font-size: 20px; font-weight: 500; }
+  .page-header p { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+  .tab {
+    padding: 10px 18px; font-size: 13px; color: var(--text3);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: var(--transition); user-select: none;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── BARBEIROS ── */
+  .barbeiro-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    text-align: center;
+  }
+  .barb-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--gold-dim2); border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 600; color: var(--gold);
+  }
+  .barb-nome { font-size: 14px; font-weight: 500; color: var(--text); }
+  .barb-esp { font-size: 11px; color: var(--text3); }
+  .barb-rating { font-size: 12px; color: var(--gold); }
+  .barb-stats { display: flex; gap: 14px; font-size: 11px; color: var(--text3); }
+  .barb-stats span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .barb-stats strong { font-size: 15px; color: var(--text); font-family: 'DM Mono', monospace; }
+  .barbeiros-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-top: 0; }
+
+  /* ANÁLISE IA */
+  .ia-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: linear-gradient(90deg, var(--gold-dim) 0%, rgba(74,127,193,0.1) 100%);
+    border: 1px solid var(--gold);
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 11px; color: var(--gold); font-weight: 500;
+  }
+  .ia-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .ia-card p { font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .ia-card strong { color: var(--gold); }
+
+  /* LOADING */
+  .loading-dots { display: inline-flex; gap: 4px; }
+  .loading-dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); animation: dot 1.2s infinite; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  /* STATUS DOTS */
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .status-dot.green { background: var(--green); }
+  .status-dot.gold { background: var(--gold); }
+  .status-dot.red { background: var(--red); }
+  .status-dot.gray { background: var(--text3); }
+
+  #overlay-menu { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(0,0,0,0.5); }
+  @media(max-width:700px){
+    :root{ --sidebar: 0px; }
+    #sidebar { transform: translateX(-220px); width: 220px; }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #overlay-menu { display: block; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+    #overlay-menu.show { pointer-events: all; opacity: 1; }
+    .hamburger { display: flex !important; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    #content { padding: 16px; }
+  }
+  .hamburger { display: none; background: none; border: none; color: var(--text2); font-size: 22px; cursor: pointer; padding: 4px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">✂ BarberPRO</div>
+    <div class="sub">Sistema de Gestão</div>
+  </div>
+  <div class="sidebar-barbearia">
+    <select id="sel-barbearia">
+      <option value="1">✂ Barbearia do João</option>
+      <option value="2">✂ Corte Real</option>
+      <option value="new">+ Cadastrar Barbearia</option>
+    </select>
+  </div>
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" data-page="dashboard">
+      <span class="icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="agenda">
+      <span class="icon">📅</span> Agenda
+    </div>
+    <div class="nav-item" data-page="agendamento">
+      <span class="icon">➕</span> Novo Agendamento
+    </div>
+    <div class="nav-section">Cadastros</div>
+    <div class="nav-item" data-page="clientes">
+      <span class="icon">👤</span> Clientes
+    </div>
+    <div class="nav-item" data-page="barbeiros">
+      <span class="icon">✂</span> Barbeiros
+    </div>
+    <div class="nav-item" data-page="produtos">
+      <span class="icon">🧴</span> Produtos
+    </div>
+    <div class="nav-section">Análise</div>
+    <div class="nav-item" data-page="historico">
+      <span class="icon">📋</span> Histórico de Cortes
+    </div>
+    <div class="nav-item" data-page="sugestoes">
+      <span class="icon">💡</span> Sugestão IA
+    </div>
+    <div class="nav-item" data-page="financeiro">
+      <span class="icon">💰</span> Financeiro
+    </div>
+    <div class="nav-item" data-page="relatorios">
+      <span class="icon">📈</span> Relatórios
+    </div>
+    <div class="nav-section">Configuração</div>
+    <div class="nav-item" data-page="barbearia">
+      <span class="icon">🏪</span> Minha Barbearia
+    </div>
+  </nav>
+</aside>
+<div id="overlay-menu"></div>
+
+<!-- MAIN -->
+<div id="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" id="hamburger">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbar-date"></div>
+      <button class="btn-gold" id="btn-novo-agendamento">+ Agendar</button>
+    </div>
+  </header>
+
+  <div id="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card gold">
+          <div class="stat-label">Faturamento Hoje</div>
+          <div class="stat-value gold" id="stat-faturamento">R$ 0</div>
+          <div class="stat-sub" id="stat-fat-sub">0 atendimentos</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Atendimentos Hoje</div>
+          <div class="stat-value" id="stat-atend">0</div>
+          <div class="stat-sub">confirmados</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Clientes Cadastrados</div>
+          <div class="stat-value" id="stat-clientes">0</div>
+          <div class="stat-sub">total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Próximo Horário</div>
+          <div class="stat-value" id="stat-proximo" style="font-size:22px;margin-top:4px">—</div>
+          <div class="stat-sub" id="stat-prox-nome">sem agendamentos</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            Próximos Agendamentos do Dia
+            <button class="btn-sm" onclick="goPage('agenda')">Ver agenda →</button>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Horário</th>
+                  <th>Cliente</th>
+                  <th>Serviço</th>
+                  <th>Barbeiro</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-agendamentos"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">Resumo do Dia</div>
+          <div class="mini-agenda" id="dash-resumo"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── AGENDA SEMANAL ─── -->
+    <div class="page" id="page-agenda">
+      <div class="page-header">
+        <div>
+          <h2>Agenda Semanal</h2>
+          <p id="agenda-semana-label"></p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-ghost" id="btn-semana-ant">← Anterior</button>
+          <button class="btn-ghost" id="btn-hoje">Hoje</button>
+          <button class="btn-ghost" id="btn-semana-prox">Próxima →</button>
+          <button class="btn-gold" onclick="openModal('modal-agendamento')">+ Agendar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="agenda-header" class="agenda-header" style="border-bottom:1px solid var(--border)">
+          <div style="padding:12px"></div>
+        </div>
+        <div class="agenda-body" id="agenda-body"></div>
+      </div>
+    </div>
+
+    <!-- ─── NOVO AGENDAMENTO ─── -->
+    <div class="page" id="page-agendamento">
+      <div class="page-header">
+        <div><h2>Novo Agendamento</h2><p>Agende um horário para um cliente</p></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">📅 Dados do Agendamento</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Cliente</label>
+            <select id="ag-cliente">
+              <option value="">Selecione ou cadastre...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Barbeiro</label>
+            <select id="ag-barbeiro">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Data</label>
+            <input type="date" id="ag-data">
+          </div>
+          <div class="form-group">
+            <label>Horário</label>
+            <select id="ag-horario">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column: 1/-1">
+            <label>Serviços / Cortes</label>
+            <select id="ag-servico">
+              <option value="corte">✂ Corte — R$ 35,00</option>
+              <option value="corte-barba">✂ Corte + Barba — R$ 55,00</option>
+              <option value="barba">🧔 Barba — R$ 25,00</option>
+              <option value="coloracao">🎨 Coloração — R$ 80,00</option>
+              <option value="hidratacao">💧 Hidratação — R$ 45,00</option>
+              <option value="sobrancelha">👁 Sobrancelha — R$ 15,00</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Observações</label>
+            <textarea id="ag-obs" rows="2" placeholder="Ex: Cliente prefere máquina 3, lado esquerdo..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-ghost" onclick="goPage('agenda')">Cancelar</button>
+          <button class="btn-gold" onclick="salvarAgendamento()">✓ Confirmar Agendamento</button>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">💡 Sugestão de Corte (IA)</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+          <div class="ia-badge">✨ IA Análise</div>
+          <span style="font-size:12px;color:var(--text3)">Selecione o tipo de rosto do cliente para sugestão automática</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn-ghost" onclick="sugerirCorte('oval')">Oval</button>
+          <button class="btn-ghost" onclick="sugerirCorte('redondo')">Redondo</button>
+          <button class="btn-ghost" onclick="sugerirCorte('quadrado')">Quadrado</button>
+          <button class="btn-ghost" onclick="sugerirCorte('longo')">Longo</button>
+          <button class="btn-ghost" onclick="sugerirCorte('triangular')">Triangular</button>
+        </div>
+        <div id="sugestao-ia-result" class="ia-card" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- ─── CLIENTES ─── -->
+    <div class="page" id="page-clientes">
+      <div class="page-header">
+        <div><h2>Clientes</h2><p id="sub-clientes"></p></div>
+        <button class="btn-gold" onclick="openModal('modal-cliente')">+ Novo Cliente</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="busca-cliente" placeholder="🔍 Buscar cliente..." oninput="renderClientes()">
+        <select onchange="renderClientes()" id="filtro-cliente">
+          <option value="">Todos os clientes</option>
+          <option value="frequente">Frequentes</option>
+          <option value="novo">Novos</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Telefone</th>
+                <th>Último Corte</th>
+                <th>Total Visitas</th>
+                <th>Total Gasto</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-clientes"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── BARBEIROS ─── -->
+    <div class="page" id="page-barbeiros">
+      <div class="page-header">
+        <div><h2>Barbeiros</h2><p>Equipe da barbearia</p></div>
+        <button class="btn-gold" onclick="openModal('modal-barbeiro')">+ Novo Barbeiro</button>
+      </div>
+      <div class="barbeiros-grid" id="barbeiros-grid"></div>
+    </div>
+
+    <!-- ─── PRODUTOS ─── -->
+    <div class="page" id="page-produtos">
+      <div class="page-header">
+        <div><h2>Produtos</h2><p>Estoque e vendas adicionais</p></div>
+        <button class="btn-gold" onclick="openModal('modal-produto')">+ Novo Produto</button>
+      </div>
+      <div class="tabs" id="tabs-produtos">
+        <div class="tab active" data-tab="estoque">Estoque</div>
+        <div class="tab" data-tab="venda">Registro de Venda</div>
+      </div>
+      <div id="tab-estoque">
+        <div class="produtos-grid" id="produtos-grid"></div>
+      </div>
+      <div id="tab-venda" style="display:none">
+        <div class="form-section">
+          <div class="form-section-title">🧴 Registrar Venda de Produto</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Produto</label>
+              <select id="venda-produto"></select>
+            </div>
+            <div class="form-group"><label>Cliente (opcional)</label>
+              <select id="venda-cliente"><option value="">— cliente avulso —</option></select>
+            </div>
+            <div class="form-group"><label>Quantidade</label>
+              <input type="number" id="venda-qtd" min="1" value="1">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-gold" onclick="registrarVenda()">✓ Registrar Venda</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-header">Últimas Vendas de Produtos</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Produto</th><th>Qtd</th><th>Valor</th><th>Data</th><th>Cliente</th></tr></thead>
+              <tbody id="tbl-vendas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── HISTÓRICO ─── -->
+    <div class="page" id="page-historico">
+      <div class="page-header">
+        <div><h2>Histórico de Cortes</h2><p>Todos os atendimentos realizados</p></div>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="busca-historico" placeholder="🔍 Buscar por cliente ou serviço..." oninput="renderHistorico()">
+        <select id="filtro-barbeiro-hist" onchange="renderHistorico()">
+          <option value="">Todos os barbeiros</option>
+        </select>
+      </div>
+      <div class="card" id="historico-list"></div>
+    </div>
+
+    <!-- ─── SUGESTÃO IA ─── -->
+    <div class="page" id="page-sugestoes">
+      <div class="page-header">
+        <div><h2>Sugestão de Cortes</h2><div class="ia-badge" style="margin-top:6px">✨ Análise Inteligente</div></div>
+      </div>
+
+      <div class="form-section" style="margin-bottom:20px">
+        <div class="form-section-title">👤 Perfil do Cliente</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Cliente</label>
+            <select id="ia-cliente"><option value="">Selecione...</option></select>
+          </div>
+          <div class="form-group">
+            <label>Formato do Rosto</label>
+            <select id="ia-rosto">
+              <option value="oval">Oval</option>
+              <option value="redondo">Redondo</option>
+              <option value="quadrado">Quadrado</option>
+              <option value="longo">Longo / Retangular</option>
+              <option value="triangular">Triangular</option>
+              <option value="diamante">Diamante</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Cabelo</label>
+            <select id="ia-cabelo">
+              <option value="liso">Liso</option>
+              <option value="ondulado">Ondulado</option>
+              <option value="cacheado">Cacheado</option>
+              <option value="crespo">Crespo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Estilo de Vida</label>
+            <select id="ia-estilo">
+              <option value="casual">Casual / Descontraído</option>
+              <option value="formal">Formal / Executivo</option>
+              <option value="moderno">Moderno / Urbano</option>
+              <option value="classico">Clássico</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-gold" onclick="gerarSugestaoIA()">✨ Gerar Sugestão com IA</button>
+        </div>
+      </div>
+
+      <div id="ia-resultado"></div>
+
+      <div class="cortes-grid" id="cortes-catalogo">
+        <!-- preenchido via JS -->
+      </div>
+    </div>
+
+    <!-- ─── FINANCEIRO ─── -->
+    <div class="page" id="page-financeiro">
+      <div class="page-header">
+        <div><h2>Dashboard Financeiro</h2><p>Visão geral do faturamento</p></div>
+        <select id="fin-periodo" onchange="renderFinanceiro()">
+          <option value="7">Últimos 7 dias</option>
+          <option value="30" selected>Últimos 30 dias</option>
+          <option value="90">Últimos 90 dias</option>
+        </select>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:22px">
+        <div class="stat-card gold"><div class="stat-label">Faturamento Total</div><div class="stat-value gold" id="fin-total">R$ 0</div></div>
+        <div class="stat-card green"><div class="stat-label">Cortes Realizados</div><div class="stat-value" id="fin-cortes">0</div></div>
+        <div class="stat-card blue"><div class="stat-label">Ticket Médio</div><div class="stat-value" id="fin-ticket">R$ 0</div></div>
+        <div class="stat-card"><div class="stat-label">Produtos Vendidos</div><div class="stat-value" id="fin-produtos">0</div></div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">Faturamento Diário</div>
+          <div class="chart-bar-wrap">
+            <div class="chart-bars" id="chart-financeiro"></div>
+            <div id="chart-labels" style="display:flex;gap:8px;margin-top:6px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">Por Barbeiro</div>
+          <div class="card-body" id="fin-por-barbeiro" style="padding:16px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-header">Serviços mais realizados</div>
+        <div class="card-body table-wrap">
+          <table><thead><tr><th>Serviço</th><th>Qtd</th><th>Receita</th><th>%</th></tr></thead>
+          <tbody id="fin-servicos"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── RELATÓRIOS ─── -->
+    <div class="page" id="page-relatorios">
+      <div class="page-header">
+        <div><h2>Relatórios</h2><p>Exportação e análise de dados</p></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+        <div class="card" style="cursor:pointer" onclick="gerarRelatorio('faturamento')">
+          <div style="padding:20px">
+            <div style="font-size:28px;margin-bottom:10px">📊</div>
+            <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px">Relatório de Faturamento</div>
+            <div style="font-size:12px;color:var(--text3)">Receitas por período, barbeiro e serviço</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="gerarRelatorio('clientes')">
+          <div style="padding:20px">
+            <div style="font-size:28px;margin-bottom:10px">👥</div>
+            <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px">Relatório de Clientes</div>
+            <div style="font-size:12px;color:var(--text3)">Frequência, fidelidade e perfil</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="gerarRelatorio('produtos')">
+          <div style="padding:20px">
+            <div style="font-size:28px;margin-bottom:10px">🧴</div>
+            <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px">Relatório de Produtos</div>
+            <div style="font-size:12px;color:var(--text3)">Estoque, vendas e mais vendidos</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="gerarRelatorio('barbeiros')">
+          <div style="padding:20px">
+            <div style="font-size:28px;margin-bottom:10px">✂</div>
+            <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px">Relatório de Barbeiros</div>
+            <div style="font-size:12px;color:var(--text3)">Desempenho, atendimentos e receita</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="relatorio-output" style="margin-top:20px"></div>
+    </div>
+
+    <!-- ─── BARBEARIA ─── -->
+    <div class="page" id="page-barbearia">
+      <div class="page-header">
+        <div><h2>Minha Barbearia</h2><p>Configurações e informações</p></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">🏪 Dados da Barbearia</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Nome</label><input type="text" id="barb-nome-input" placeholder="Nome da barbearia"></div>
+          <div class="form-group"><label>CNPJ / CPF</label><input type="text" id="barb-cnpj" placeholder="00.000.000/0000-00"></div>
+          <div class="form-group"><label>Telefone</label><input type="text" id="barb-tel" placeholder="(00) 00000-0000"></div>
+          <div class="form-group"><label>Endereço</label><input type="text" id="barb-end" placeholder="Rua, número, bairro"></div>
+          <div class="form-group"><label>Horário de Abertura</label><input type="time" id="barb-open" value="08:00"></div>
+          <div class="form-group"><label>Horário de Fechamento</label><input type="time" id="barb-close" value="20:00"></div>
+          <div class="form-group" style="grid-column:1/-1"><label>Intervalo entre Horários</label>
+            <select id="barb-intervalo">
+              <option value="30">30 minutos</option>
+              <option value="45">45 minutos</option>
+              <option value="60" selected>1 hora</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-gold" onclick="salvarBarbearia()">✓ Salvar Configurações</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ MODAIS ═══ -->
+
+<!-- Modal Agendamento -->
+<div class="modal-overlay" id="modal-agendamento">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Novo Agendamento</span>
+      <button class="modal-close" onclick="closeModal('modal-agendamento')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Cliente</label>
+          <select id="m-ag-cliente"></select>
+        </div>
+        <div class="form-group"><label>Barbeiro</label>
+          <select id="m-ag-barbeiro"></select>
+        </div>
+        <div class="form-group"><label>Data</label>
+          <input type="date" id="m-ag-data">
+        </div>
+        <div class="form-group"><label>Horário</label>
+          <select id="m-ag-horario"></select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1"><label>Serviço</label>
+          <select id="m-ag-servico">
+            <option value="corte">✂ Corte — R$ 35,00</option>
+            <option value="corte-barba">✂ Corte + Barba — R$ 55,00</option>
+            <option value="barba">🧔 Barba — R$ 25,00</option>
+            <option value="coloracao">🎨 Coloração — R$ 80,00</option>
+            <option value="hidratacao">💧 Hidratação — R$ 45,00</option>
+            <option value="sobrancelha">👁 Sobrancelha — R$ 15,00</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1"><label>Observações</label>
+          <textarea id="m-ag-obs" rows="2" placeholder="Observações..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-agendamento')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarAgendamentoModal()">✓ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cliente -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modal-cliente-title">Novo Cliente</span>
+      <button class="modal-close" onclick="closeModal('modal-cliente')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cli-id">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1"><label>Nome Completo</label>
+          <input type="text" id="cli-nome" placeholder="Ex: João da Silva">
+        </div>
+        <div class="form-group"><label>Telefone / WhatsApp</label>
+          <input type="text" id="cli-tel" placeholder="(85) 99999-9999">
+        </div>
+        <div class="form-group"><label>Email</label>
+          <input type="email" id="cli-email" placeholder="email@exemplo.com">
+        </div>
+        <div class="form-group"><label>Data de Nascimento</label>
+          <input type="date" id="cli-nasc">
+        </div>
+        <div class="form-group"><label>Barbeiro Preferido</label>
+          <select id="cli-barbeiro-pref"></select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1"><label>Observações / Preferências</label>
+          <textarea id="cli-obs" rows="2" placeholder="Ex: alérgico a produto X, prefere máquina 2..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarCliente()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Barbeiro -->
+<div class="modal-overlay" id="modal-barbeiro">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Novo Barbeiro</span>
+      <button class="modal-close" onclick="closeModal('modal-barbeiro')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1"><label>Nome Completo</label>
+          <input type="text" id="barb-n" placeholder="Ex: Pedro Oliveira">
+        </div>
+        <div class="form-group"><label>Especialidade</label>
+          <input type="text" id="barb-esp" placeholder="Ex: Degradê, Coloração...">
+        </div>
+        <div class="form-group"><label>Telefone</label>
+          <input type="text" id="barb-tel2" placeholder="(85) 99999-9999">
+        </div>
+        <div class="form-group"><label>Comissão (%)</label>
+          <input type="number" id="barb-com" placeholder="40" min="0" max="100" value="40">
+        </div>
+        <div class="form-group"><label>Dias de Trabalho</label>
+          <select id="barb-dias" multiple style="height:80px">
+            <option value="seg" selected>Segunda</option>
+            <option value="ter" selected>Terça</option>
+            <option value="qua" selected>Quarta</option>
+            <option value="qui" selected>Quinta</option>
+            <option value="sex" selected>Sexta</option>
+            <option value="sab">Sábado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-barbeiro')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarBarbeiro()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Produto -->
+<div class="modal-overlay" id="modal-produto">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Novo Produto</span>
+      <button class="modal-close" onclick="closeModal('modal-produto')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1"><label>Nome do Produto</label>
+          <input type="text" id="prod-nome" placeholder="Ex: Pomada Modeladora">
+        </div>
+        <div class="form-group"><label>Categoria</label>
+          <select id="prod-cat">
+            <option value="pomada">Pomada</option>
+            <option value="shampoo">Shampoo</option>
+            <option value="oleo">Óleo</option>
+            <option value="cera">Cera</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Preço de Venda (R$)</label>
+          <input type="number" id="prod-preco" min="0" step="0.01" placeholder="35.00">
+        </div>
+        <div class="form-group"><label>Estoque Inicial</label>
+          <input type="number" id="prod-estoque" min="0" placeholder="10">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-produto')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarProduto()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Agendamento Detalhe -->
+<div class="modal-overlay" id="modal-detalhe-ag">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Detalhes do Agendamento</span>
+      <button class="modal-close" onclick="closeModal('modal-detalhe-ag')">✕</button>
+    </div>
+    <div class="modal-body" id="detalhe-ag-body"></div>
+    <div class="modal-footer" id="detalhe-ag-footer"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  BANCO DE DADOS LOCAL (localStorage simulando SQL)
+// ═══════════════════════════════════════════════════
+const DB = {
+  get(table){ return JSON.parse(localStorage.getItem('bp_'+table)||'[]'); },
+  set(table,data){ localStorage.setItem('bp_'+table,JSON.stringify(data)); },
+  insert(table,obj){
+    const data = this.get(table);
+    obj.id = obj.id || Date.now();
+    data.push(obj);
+    this.set(table,data);
+    return obj;
+  },
+  update(table,id,fields){
+    const data = this.get(table).map(r=>r.id==id?{...r,...fields}:r);
+    this.set(table,data);
+  },
+  delete(table,id){
+    this.set(table,this.get(table).filter(r=>r.id!=id));
+  },
+  find(table,id){ return this.get(table).find(r=>r.id==id); }
+};
+
+// ═══════ SEED DATA ═══════
+function seedDB(){
+  if(DB.get('barbeiros').length) return;
+
+  // Barbearias
+  DB.insert('barbearias',{id:1,nome:'Barbearia do João',cnpj:'12.345.678/0001-99',telefone:'(85) 99123-4567',endereco:'Rua das Tesouras, 42 - Centro',abertura:'08:00',fechamento:'20:00',intervalo:60});
+  DB.insert('barbearias',{id:2,nome:'Corte Real',cnpj:'98.765.432/0001-11',telefone:'(85) 98765-4321',endereco:'Av. Principal, 100 - Bairro Novo',abertura:'09:00',fechamento:'19:00',intervalo:45});
+
+  // Barbeiros
+  DB.insert('barbeiros',{id:101,nome:'Carlos Mendes',especialidade:'Degradê, Navalha',telefone:'(85) 99001-1122',comissao:40,rating:4.8,atendimentos:312,barbearia_id:1});
+  DB.insert('barbeiros',{id:102,nome:'Rafael Lima',especialidade:'Coloração, Relaxamento',telefone:'(85) 99003-3344',comissao:40,rating:4.6,atendimentos:189,barbearia_id:1});
+  DB.insert('barbeiros',{id:103,nome:'Diego Santos',especialidade:'Corte Clássico, Barba',telefone:'(85) 99005-5566',comissao:35,rating:4.9,atendimentos:445,barbearia_id:1});
+
+  // Clientes
+  const clientes = [
+    {nome:'André Souza',telefone:'(85) 99111-2222',email:'andre@email.com',nasc:'1990-05-15',obs:'Prefere máquina 3',barbeiro_pref:101,visitas:12,total_gasto:620},
+    {nome:'Bruno Costa',telefone:'(85) 99222-3333',email:'bruno@email.com',nasc:'1985-11-22',obs:'',barbeiro_pref:103,visitas:8,total_gasto:340},
+    {nome:'Carlos Alves',telefone:'(85) 99333-4444',email:'carlos@email.com',nasc:'1995-03-10',obs:'Alérgico a pomada X',barbeiro_pref:102,visitas:3,total_gasto:145},
+    {nome:'Daniel Rocha',telefone:'(85) 99444-5555',email:'',nasc:'1988-07-28',obs:'',barbeiro_pref:101,visitas:22,total_gasto:1150},
+    {nome:'Eduardo Neves',telefone:'(85) 99555-6666',email:'edu@email.com',nasc:'1992-12-04',obs:'',barbeiro_pref:103,visitas:6,total_gasto:280},
+    {nome:'Felipe Torres',telefone:'(85) 99666-7777',email:'',nasc:'1997-09-19',obs:'',barbeiro_pref:101,visitas:1,total_gasto:35},
+  ];
+  clientes.forEach(c=>DB.insert('clientes',{...c,barbearia_id:1}));
+
+  // Produtos
+  const produtos = [
+    {nome:'Pomada Modeladora Gold',categoria:'pomada',preco:45,estoque:15,icone:'🪒'},
+    {nome:'Shampoo Premium',categoria:'shampoo',preco:38,estoque:8,icone:'🧴'},
+    {nome:'Óleo de Barba',categoria:'oleo',preco:52,estoque:12,icone:'💧'},
+    {nome:'Cera Matte',categoria:'cera',preco:35,estoque:20,icone:'✨'},
+    {nome:'Condicionador Hidratante',categoria:'shampoo',preco:42,estoque:6,icone:'🧴'},
+    {nome:'Balm para Barba',categoria:'oleo',preco:48,estoque:10,icone:'🔶'},
+  ];
+  produtos.forEach(p=>DB.insert('produtos',{...p,barbearia_id:1}));
+
+  // Agendamentos (últimos dias e hoje)
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const servicos = [
+    {tipo:'corte',nome:'✂ Corte',valor:35},
+    {tipo:'corte-barba',nome:'✂ Corte + Barba',valor:55},
+    {tipo:'barba',nome:'🧔 Barba',valor:25},
+    {tipo:'coloracao',nome:'🎨 Coloração',valor:80},
+  ];
+  const clids = DB.get('clientes').map(c=>c.id);
+  const barids = [101,102,103];
+  const status_opts = ['concluido','concluido','concluido','agendado','agendado','cancelado'];
+  let sid = 1000;
+  for(let d=-14;d<=2;d++){
+    const date = new Date(hoje); date.setDate(date.getDate()+d);
+    const ds = date.toISOString().slice(0,10);
+    const n = d<0 ? Math.floor(Math.random()*6)+2 : (d==0?Math.floor(Math.random()*4)+3:Math.floor(Math.random()*3)+1);
+    const horarios = ['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00'];
+    const usedH = new Set();
+    for(let i=0;i<n;i++){
+      let h; do { h = horarios[Math.floor(Math.random()*horarios.length)]; } while(usedH.has(h));
+      usedH.add(h);
+      const sv = servicos[Math.floor(Math.random()*servicos.length)];
+      const st = d<0 ? (Math.random()<0.1?'cancelado':'concluido') : (d==0&&h<'15:00'?'concluido':'agendado');
+      DB.insert('agendamentos',{
+        id:sid++,
+        data:ds, horario:h,
+        cliente_id:clids[Math.floor(Math.random()*clids.length)],
+        barbeiro_id:barids[Math.floor(Math.random()*barids.length)],
+        servico:sv.tipo, servico_nome:sv.nome, valor:sv.valor,
+        status:st, obs:'',
+        barbearia_id:1
+      });
+    }
+  }
+
+  // Vendas de produtos
+  const prods = DB.get('produtos');
+  for(let i=0;i<8;i++){
+    const d2 = new Date(hoje); d2.setDate(d2.getDate()-Math.floor(Math.random()*14));
+    const p = prods[Math.floor(Math.random()*prods.length)];
+    DB.insert('vendas_produtos',{
+      produto_id:p.id, produto_nome:p.nome,
+      preco:p.preco, qtd:Math.floor(Math.random()*3)+1,
+      total:p.preco*(Math.floor(Math.random()*3)+1),
+      data:d2.toISOString().slice(0,10),
+      cliente_id:clids[Math.floor(Math.random()*clids.length)],
+      barbearia_id:1
+    });
+  }
+}
+seedDB();
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+const SERVICES = {
+  corte:{nome:'✂ Corte',valor:35},
+  'corte-barba':{nome:'✂ Corte + Barba',valor:55},
+  barba:{nome:'🧔 Barba',valor:25},
+  coloracao:{nome:'🎨 Coloração',valor:80},
+  hidratacao:{nome:'💧 Hidratação',valor:45},
+  sobrancelha:{nome:'👁 Sobrancelha',valor:15},
+};
+
+function fmt(v){ return 'R$ '+parseFloat(v).toFixed(2).replace('.',','); }
+function fmtDate(d){ if(!d)return '—'; const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function today(){ return new Date().toISOString().slice(0,10); }
+function initials(nome){ return nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+
+function toast(msg, type='info'){
+  const t = document.createElement('div');
+  t.className='toast '+(type==='ok'?'success':type==='err'?'error':'');
+  t.innerHTML = (type==='ok'?'✓':type==='err'?'✕':'ℹ')+' '+msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+let currentBarbearia = 1;
+
+function getBarbearia(){ return DB.find('barbearias',currentBarbearia)||{abertura:'08:00',fechamento:'20:00',intervalo:60}; }
+
+function getHorarios(barbeiro_id, data){
+  const b = getBarbearia();
+  const [ho,mo] = b.abertura.split(':').map(Number);
+  const [hf,mf] = b.fechamento.split(':').map(Number);
+  const intv = parseInt(b.intervalo)||60;
+  const agendados = DB.get('agendamentos').filter(a=>a.barbeiro_id==barbeiro_id&&a.data==data&&a.status!='cancelado').map(a=>a.horario);
+  const slots=[]; let h=ho,m=mo;
+  while(h<hf||(h==hf&&m<mf)){
+    const s=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+    if(!agendados.includes(s)) slots.push(s);
+    m+=intv; if(m>=60){h+=Math.floor(m/60);m=m%60;}
+  }
+  return slots;
+}
+
+function fillSelect(sel, items, valField='id', labelField='nome', placeholder='Selecione...'){
+  const el=document.getElementById(sel);
+  if(!el)return;
+  el.innerHTML='<option value="">'+placeholder+'</option>';
+  items.forEach(i=>{ const o=document.createElement('option'); o.value=i[valField]; o.textContent=i[labelField]; el.appendChild(o); });
+}
+
+// ═══════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard', agenda:'Agenda', agendamento:'Novo Agendamento',
+  clientes:'Clientes', barbeiros:'Barbeiros', produtos:'Produtos',
+  historico:'Histórico de Cortes', sugestoes:'Sugestão IA',
+  financeiro:'Financeiro', relatorios:'Relatórios', barbearia:'Minha Barbearia'
+};
+
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[name]||name;
+  // render page
+  if(name==='dashboard') renderDashboard();
+  if(name==='agenda') renderAgenda();
+  if(name==='clientes') renderClientes();
+  if(name==='barbeiros') renderBarbeiros();
+  if(name==='produtos') renderProdutos();
+  if(name==='historico') renderHistorico();
+  if(name==='financeiro') renderFinanceiro();
+  if(name==='sugestoes') renderSugestoes();
+  if(name==='barbearia') renderBarbeariaPage();
+  if(name==='agendamento') renderAgendamentoPage();
+  closeSidebar();
+}
+
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.addEventListener('click',()=>goPage(el.dataset.page));
+});
+
+document.getElementById('btn-novo-agendamento').addEventListener('click',()=>openModal('modal-agendamento'));
+
+// Hamburger
+document.getElementById('hamburger').addEventListener('click',()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay-menu').classList.toggle('show');
+});
+document.getElementById('overlay-menu').addEventListener('click',closeSidebar);
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay-menu').classList.remove('show');
+}
+
+// Topbar date
+function updateDate(){
+  const d = new Date();
+  document.getElementById('topbar-date').textContent = d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+updateDate();
+
+// Barbearia select
+document.getElementById('sel-barbearia').addEventListener('change',function(){
+  if(this.value==='new'){ openModal('modal-barbearia-new'); this.value=currentBarbearia; return; }
+  currentBarbearia=parseInt(this.value);
+  renderDashboard();
+});
+
+// ═══════════════════════════════════════════════════
+//  MODAIS
+// ═══════════════════════════════════════════════════
+function openModal(id){
+  document.getElementById(id)?.classList.add('open');
+  // pre-fill selects
+  const barbeiros = DB.get('barbeiros').filter(b=>b.barbearia_id==currentBarbearia);
+  const clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+  if(id==='modal-agendamento'){
+    fillSelect('m-ag-barbeiro',barbeiros,'id','nome','Selecione barbeiro...');
+    fillSelect('m-ag-cliente',clientes,'id','nome','Selecione cliente...');
+    document.getElementById('m-ag-data').value=today();
+    document.getElementById('m-ag-horario').innerHTML='<option value="">—</option>';
+    document.getElementById('m-ag-barbeiro').addEventListener('change',function(){ fillHorarios('m-ag-horario',this.value,document.getElementById('m-ag-data').value); });
+    document.getElementById('m-ag-data').addEventListener('change',function(){ fillHorarios('m-ag-horario',document.getElementById('m-ag-barbeiro').value,this.value); });
+  }
+  if(id==='modal-cliente'){
+    fillSelect('cli-barbeiro-pref',barbeiros,'id','nome','Sem preferência');
+  }
+  if(id==='modal-produto'){
+    document.getElementById('prod-nome').value='';
+    document.getElementById('prod-preco').value='';
+    document.getElementById('prod-estoque').value='';
+  }
+}
+function closeModal(id){ document.getElementById(id)?.classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+function fillHorarios(selId, barb, data){
+  if(!barb||!data) return;
+  const slots = getHorarios(parseInt(barb),data);
+  const el = document.getElementById(selId);
+  el.innerHTML='<option value="">Selecione...</option>';
+  slots.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; el.appendChild(o); });
+}
+
+// ═══════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════
+function renderDashboard(){
+  const td = today();
+  const ags = DB.get('agendamentos').filter(a=>a.barbearia_id==currentBarbearia&&a.data==td);
+  const concluidos = ags.filter(a=>a.status==='concluido');
+  const fat = concluidos.reduce((s,a)=>s+a.valor,0);
+  const clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+  const agsFut = ags.filter(a=>a.status==='agendado').sort((a,b)=>a.horario>b.horario?1:-1);
+
+  document.getElementById('stat-faturamento').textContent = fmt(fat);
+  document.getElementById('stat-fat-sub').textContent = concluidos.length+' atendimentos';
+  document.getElementById('stat-atend').textContent = ags.filter(a=>a.status==='agendado').length;
+  document.getElementById('stat-clientes').textContent = clientes.length;
+
+  if(agsFut.length){
+    document.getElementById('stat-proximo').textContent = agsFut[0].horario;
+    const cli = DB.find('clientes',agsFut[0].cliente_id);
+    document.getElementById('stat-prox-nome').textContent = cli?.nome||'—';
+  }
+
+  // Tabela agendamentos
+  const tbody = document.getElementById('dash-agendamentos');
+  tbody.innerHTML='';
+  [...concluidos,...agsFut].slice(0,8).forEach(a=>{
+    const cli = DB.find('clientes',a.cliente_id);
+    const barb = DB.find('barbeiros',a.barbeiro_id);
+    const st = a.status==='concluido'?'<span class="badge green">✓ Concluído</span>':
+               a.status==='cancelado'?'<span class="badge red">✕ Cancelado</span>':
+               '<span class="badge gold">⏳ Agendado</span>';
+    tbody.innerHTML+=`<tr>
+      <td><strong>${a.horario}</strong></td>
+      <td>${cli?.nome||'—'}</td>
+      <td>${a.servico_nome||a.servico}</td>
+      <td>${barb?.nome||'—'}</td>
+      <td>${st}</td>
+    </tr>`;
+  });
+  if(!tbody.innerHTML) tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Sem agendamentos hoje</td></tr>';
+
+  // Resumo lateral
+  const resumo = document.getElementById('dash-resumo');
+  resumo.innerHTML='';
+  if(!ags.length){ resumo.innerHTML='<p style="font-size:13px;color:var(--text3);text-align:center;padding:16px">Sem atendimentos hoje</p>'; return; }
+  ags.slice(0,6).forEach(a=>{
+    const cli = DB.find('clientes',a.cliente_id);
+    const barb = DB.find('barbeiros',a.barbeiro_id);
+    resumo.innerHTML+=`<div class="mini-agenda-item">
+      <div class="mini-time">${a.horario}</div>
+      <div class="mini-info">
+        <div class="name">${cli?.nome||'—'}</div>
+        <div class="detail">${a.servico_nome} · ${barb?.nome||'—'}</div>
+      </div>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  AGENDA SEMANAL
+// ═══════════════════════════════════════════════════
+let agendaOffset = 0;
+function getWeekDates(offset=0){
+  const now = new Date(); now.setHours(0,0,0,0);
+  const dow = now.getDay(); // 0=dom
+  const mon = new Date(now); mon.setDate(now.getDate()-(dow===0?6:dow-1)+offset*7);
+  return Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
+}
+
+const DIAS_PT = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const HORARIOS_AGENDA = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+
+function renderAgenda(){
+  const days = getWeekDates(agendaOffset);
+  const ags = DB.get('agendamentos').filter(a=>a.barbearia_id==currentBarbearia);
+  const t = today();
+  document.getElementById('agenda-semana-label').textContent =
+    fmtDate(days[0].toISOString().slice(0,10))+' — '+fmtDate(days[6].toISOString().slice(0,10));
+
+  // Header
+  const hdr = document.getElementById('agenda-header');
+  hdr.innerHTML='<div style="padding:12px;border-right:1px solid var(--border)"></div>';
+  days.forEach((d,i)=>{
+    const ds = d.toISOString().slice(0,10);
+    hdr.innerHTML+=`<div class="agenda-day-col${ds===t?' today':''}" >
+      <div class="day-name">${DIAS_PT[i]}</div>
+      <div class="day-num">${d.getDate()}</div>
+    </div>`;
+  });
+
+  // Body
+  const body = document.getElementById('agenda-body');
+  body.innerHTML='';
+  HORARIOS_AGENDA.forEach(h=>{
+    const row = document.createElement('div'); row.className='agenda-row';
+    row.innerHTML=`<div class="agenda-time">${h}</div>`;
+    days.forEach(d=>{
+      const ds = d.toISOString().slice(0,10);
+      const cell = document.createElement('div'); cell.className='agenda-cell';
+      const events = ags.filter(a=>a.data===ds&&a.horario===h);
+      events.forEach(ev=>{
+        const cli = DB.find('clientes',ev.cliente_id);
+        const cls = ev.status==='concluido'?'green':ev.status==='cancelado'?'red':'';
+        const evEl = document.createElement('div');
+        evEl.className='agenda-event '+cls;
+        evEl.innerHTML=`<div class="ev-name">${cli?.nome||'?'}</div><div class="ev-sub">${ev.servico_nome}</div>`;
+        evEl.onclick=()=>showDetalheAgendamento(ev.id);
+        cell.appendChild(evEl);
+      });
+      // Empty slot click
+      cell.addEventListener('click',e=>{ if(e.target===cell){ openModal('modal-agendamento'); document.getElementById('m-ag-data').value=ds; } });
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
+
+document.getElementById('btn-semana-ant').addEventListener('click',()=>{ agendaOffset--; renderAgenda(); });
+document.getElementById('btn-semana-prox').addEventListener('click',()=>{ agendaOffset++; renderAgenda(); });
+document.getElementById('btn-hoje').addEventListener('click',()=>{ agendaOffset=0; renderAgenda(); });
+
+function showDetalheAgendamento(id){
+  const a = DB.find('agendamentos',id);
+  const cli = DB.find('clientes',a.cliente_id);
+  const barb = DB.find('barbeiros',a.barbeiro_id);
+  const st = a.status==='concluido'?'<span class="badge green">✓ Concluído</span>':
+             a.status==='cancelado'?'<span class="badge red">✕ Cancelado</span>':
+             '<span class="badge gold">⏳ Agendado</span>';
+  document.getElementById('detalhe-ag-body').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Cliente</div><div style="font-size:15px;font-weight:500">${cli?.nome||'—'}</div></div>
+        <div style="flex:1;min-width:160px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Barbeiro</div><div style="font-size:15px;font-weight:500">${barb?.nome||'—'}</div></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Data / Hora</div><div style="font-size:14px">${fmtDate(a.data)} às ${a.horario}</div></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Serviço</div><div style="font-size:14px">${a.servico_nome}</div></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Valor</div><div style="font-size:18px;font-family:'Bebas Neue',sans-serif;color:var(--gold)">${fmt(a.valor)}</div></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Status</div>${st}</div>
+      </div>
+      ${a.obs?`<div><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Observações</div><div style="font-size:13px;color:var(--text2)">${a.obs}</div></div>`:''}
+    </div>`;
+  document.getElementById('detalhe-ag-footer').innerHTML=`
+    ${a.status==='agendado'?`<button class="btn-sm" onclick="mudarStatus(${id},'concluido')">✓ Marcar Concluído</button>
+    <button class="btn-danger" onclick="mudarStatus(${id},'cancelado')">✕ Cancelar</button>`:''} 
+    <button class="btn-danger" onclick="deletarAgendamento(${id})">🗑 Deletar</button>
+    <button class="btn-ghost" onclick="closeModal('modal-detalhe-ag')">Fechar</button>`;
+  openModal('modal-detalhe-ag');
+}
+
+function mudarStatus(id,status){
+  DB.update('agendamentos',id,{status});
+  closeModal('modal-detalhe-ag');
+  toast(status==='concluido'?'Atendimento concluído!':'Agendamento cancelado.',status==='concluido'?'ok':'err');
+  renderAgenda(); renderDashboard();
+}
+function deletarAgendamento(id){
+  DB.delete('agendamentos',id);
+  closeModal('modal-detalhe-ag');
+  toast('Agendamento deletado.','err');
+  renderAgenda(); renderDashboard();
+}
+
+// ═══════════════════════════════════════════════════
+//  AGENDAMENTO (page)
+// ═══════════════════════════════════════════════════
+function renderAgendamentoPage(){
+  const barbeiros = DB.get('barbeiros').filter(b=>b.barbearia_id==currentBarbearia);
+  const clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+  fillSelect('ag-cliente',clientes,'id','nome','Selecione cliente...');
+  fillSelect('ag-barbeiro',barbeiros,'id','nome','Selecione barbeiro...');
+  document.getElementById('ag-data').value = today();
+  document.getElementById('ag-horario').innerHTML='<option>Selecione barbeiro e data</option>';
+  document.getElementById('ag-barbeiro').addEventListener('change',function(){ fillHorarios('ag-horario',this.value,document.getElementById('ag-data').value); });
+  document.getElementById('ag-data').addEventListener('change',function(){ fillHorarios('ag-horario',document.getElementById('ag-barbeiro').value,this.value); });
+}
+
+function salvarAgendamento(){
+  const data = {
+    cliente_id:parseInt(document.getElementById('ag-cliente').value),
+    barbeiro_id:parseInt(document.getElementById('ag-barbeiro').value),
+    data:document.getElementById('ag-data').value,
+    horario:document.getElementById('ag-horario').value,
+    servico:document.getElementById('ag-servico').value,
+    obs:document.getElementById('ag-obs').value,
+    barbearia_id:currentBarbearia
+  };
+  if(!data.cliente_id||!data.barbeiro_id||!data.data||!data.horario){ toast('Preencha todos os campos!','err'); return; }
+  const sv = SERVICES[data.servico];
+  DB.insert('agendamentos',{...data,servico_nome:sv.nome,valor:sv.valor,status:'agendado'});
+  toast('Agendamento confirmado!','ok');
+  goPage('agenda');
+}
+
+function salvarAgendamentoModal(){
+  const data = {
+    cliente_id:parseInt(document.getElementById('m-ag-cliente').value),
+    barbeiro_id:parseInt(document.getElementById('m-ag-barbeiro').value),
+    data:document.getElementById('m-ag-data').value,
+    horario:document.getElementById('m-ag-horario').value,
+    servico:document.getElementById('m-ag-servico').value,
+    obs:document.getElementById('m-ag-obs').value,
+    barbearia_id:currentBarbearia
+  };
+  if(!data.cliente_id||!data.barbeiro_id||!data.data||!data.horario){ toast('Preencha todos os campos!','err'); return; }
+  const sv = SERVICES[data.servico];
+  DB.insert('agendamentos',{...data,servico_nome:sv.nome,valor:sv.valor,status:'agendado'});
+  closeModal('modal-agendamento');
+  toast('Agendamento criado!','ok');
+  renderDashboard(); renderAgenda();
+}
+
+// ═══════════════════════════════════════════════════
+//  CLIENTES
+// ═══════════════════════════════════════════════════
+function renderClientes(){
+  const busca = document.getElementById('busca-cliente').value.toLowerCase();
+  let clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+  if(busca) clientes = clientes.filter(c=>c.nome.toLowerCase().includes(busca)||(c.telefone||'').includes(busca));
+  document.getElementById('sub-clientes').textContent = clientes.length+' clientes cadastrados';
+  const tbody = document.getElementById('tbl-clientes');
+  tbody.innerHTML='';
+  if(!clientes.length){ tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">Nenhum cliente encontrado</td></tr>'; return; }
+  clientes.forEach(c=>{
+    const ags = DB.get('agendamentos').filter(a=>a.cliente_id==c.id&&a.status==='concluido');
+    const ultimo = ags.sort((a,b)=>b.data>a.data?1:-1)[0];
+    tbody.innerHTML+=`<tr>
+      <td><strong>${c.nome}</strong></td>
+      <td>${c.telefone||'—'}</td>
+      <td>${ultimo?fmtDate(ultimo.data):'—'}</td>
+      <td><span class="badge ${ags.length>10?'gold':ags.length>4?'green':'gray'}">${ags.length} visitas</span></td>
+      <td style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(ags.reduce((s,a)=>s+a.valor,0))}</td>
+      <td><button class="btn-sm" onclick="editarCliente(${c.id})">Editar</button>
+          <button class="btn-danger" style="margin-left:4px" onclick="deletarCliente(${c.id})">✕</button></td>
+    </tr>`;
+  });
+}
+
+function salvarCliente(){
+  const id = document.getElementById('cli-id').value;
+  const obj = {
+    nome:document.getElementById('cli-nome').value,
+    telefone:document.getElementById('cli-tel').value,
+    email:document.getElementById('cli-email').value,
+    nasc:document.getElementById('cli-nasc').value,
+    barbeiro_pref:parseInt(document.getElementById('cli-barbeiro-pref').value)||null,
+    obs:document.getElementById('cli-obs').value,
+    barbearia_id:currentBarbearia
+  };
+  if(!obj.nome){ toast('Informe o nome do cliente!','err'); return; }
+  if(id) DB.update('clientes',parseInt(id),obj);
+  else DB.insert('clientes',obj);
+  closeModal('modal-cliente');
+  toast(id?'Cliente atualizado!':'Cliente cadastrado!','ok');
+  renderClientes();
+  // refresh selects
+  const clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+  fillSelect('ag-cliente',clientes,'id','nome','Selecione...');
+}
+
+function editarCliente(id){
+  const c = DB.find('clientes',id);
+  const barbeiros = DB.get('barbeiros').filter(b=>b.barbearia_id==currentBarbearia);
+  fillSelect('cli-barbeiro-pref',barbeiros,'id','nome','Sem preferência');
+  document.getElementById('cli-id').value = id;
+  document.getElementById('cli-nome').value = c.nome;
+  document.getElementById('cli-tel').value = c.telefone||'';
+  document.getElementById('cli-email').value = c.email||'';
+  document.getElementById('cli-nasc').value = c.nasc||'';
+  document.getElementById('cli-obs').value = c.obs||'';
+  document.getElementById('cli-barbeiro-pref').value = c.barbeiro_pref||'';
+  document.getElementById('modal-cliente-title').textContent = 'Editar Cliente';
+  openModal('modal-cliente');
+}
+
+function deletarCliente(id){
+  if(!confirm('Deletar cliente?')) return;
+  DB.delete('clientes',id);
+  toast('Cliente removido.','err');
+  renderClientes();
+}
+
+// ═══════════════════════════════════════════════════
+//  BARBEIROS
+// ═══════════════════════════════════════════════════
+function renderBarbeiros(){
+  const barbeiros = DB.get('barbeiros').filter(b=>b.barbearia_id==currentBarbearia);
+  const grid = document.getElementById('barbeiros-grid');
+  grid.innerHTML='';
+  if(!barbeiros.length){ grid.innerHTML='<p style="color:var(--text3)">Nenhum barbeiro cadastrado.</p>'; return; }
+  barbeiros.forEach(b=>{
+    const ags = DB.get('agendamentos').filter(a=>a.barbeiro_id==b.id&&a.status==='concluido');
+    const fat = ags.reduce((s,a)=>s+a.valor,0);
+    grid.innerHTML+=`<div class="barbeiro-card">
+      <div class="barb-avatar">${initials(b.nome)}</div>
+      <div class="barb-nome">${b.nome}</div>
+      <div class="barb-esp">${b.especialidade||'—'}</div>
+      <div class="barb-rating">${'★'.repeat(Math.round(b.rating||4))} ${(b.rating||4.0).toFixed(1)}</div>
+      <div class="barb-stats">
+        <span><strong>${ags.length}</strong>cortes</span>
+        <span><strong>${b.comissao||40}%</strong>comissão</span>
+        <span><strong>${fmt(fat)}</strong>receita</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button class="btn-sm" onclick="editarBarbeiro(${b.id})">Editar</button>
+        <button class="btn-danger" onclick="deletarBarbeiro(${b.id})">✕</button>
+      </div>
+    </div>`;
+  });
+}
+
+function salvarBarbeiro(){
+  const obj = {
+    nome:document.getElementById('barb-n').value,
+    especialidade:document.getElementById('barb-esp').value,
+    telefone:document.getElementById('barb-tel2').value,
+    comissao:parseInt(document.getElementById('barb-com').value)||40,
+    rating:4.5, atendimentos:0, barbearia_id:currentBarbearia
+  };
+  if(!obj.nome){ toast('Informe o nome!','err'); return; }
+  DB.insert('barbeiros',obj);
+  closeModal('modal-barbeiro');
+  toast('Barbeiro cadastrado!','ok');
+  renderBarbeiros();
+}
+
+function editarBarbeiro(id){
+  const b = DB.find('barbeiros',id);
+  document.getElementById('barb-n').value = b.nome;
+  document.getElementById('barb-esp').value = b.especialidade||'';
+  document.getElementById('barb-tel2').value = b.telefone||'';
+  document.getElementById('barb-com').value = b.comissao||40;
+  openModal('modal-barbeiro');
+}
+
+function deletarBarbeiro(id){
+  if(!confirm('Remover barbeiro?')) return;
+  DB.delete('barbeiros',id);
+  toast('Barbeiro removido.','err');
+  renderBarbeiros();
+}
+
+// ═══════════════════════════════════════════════════
+//  PRODUTOS
+// ═══════════════════════════════════════════════════
+function renderProdutos(){
+  const produtos = DB.get('produtos').filter(p=>p.barbearia_id==currentBarbearia);
+  const grid = document.getElementById('produtos-grid');
+  grid.innerHTML='';
+  produtos.forEach(p=>{
+    grid.innerHTML+=`<div class="produto-card">
+      <div class="produto-icon">${p.icone||'📦'}</div>
+      <div class="produto-nome">${p.nome}</div>
+      <div class="produto-preco">${fmt(p.preco)}</div>
+      <div class="produto-estoque">Estoque: <strong>${p.estoque}</strong> unid.</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-sm" onclick="editarProduto(${p.id})">Editar</button>
+        <button class="btn-danger" onclick="deletarProduto(${p.id})">✕</button>
+      </div>
+    </div>`;
+  });
+
+  // fill venda selects
+  fillSelect('venda-produto',produtos,'id','nome','Selecione...');
+  const clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+  fillSelect('venda-cliente',clientes,'id','nome','— cliente avulso —');
+
+  // Tabs
+  document.querySelectorAll('#tabs-produtos .tab').forEach(t=>{
+    t.onclick=()=>{
+      document.querySelectorAll('#tabs-produtos .tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('tab-estoque').style.display=t.dataset.tab==='estoque'?'':'none';
+      document.getElementById('tab-venda').style.display=t.dataset.tab==='venda'?'':'none';
+      if(t.dataset.tab==='venda') renderVendas();
+    };
+  });
+}
+
+function salvarProduto(){
+  const obj = {
+    nome:document.getElementById('prod-nome').value,
+    categoria:document.getElementById('prod-cat').value,
+    preco:parseFloat(document.getElementById('prod-preco').value)||0,
+    estoque:parseInt(document.getElementById('prod-estoque').value)||0,
+    icone:'🧴', barbearia_id:currentBarbearia
+  };
+  if(!obj.nome||!obj.preco){ toast('Preencha nome e preço!','err'); return; }
+  DB.insert('produtos',obj);
+  closeModal('modal-produto');
+  toast('Produto cadastrado!','ok');
+  renderProdutos();
+}
+
+function editarProduto(id){
+  const p = DB.find('produtos',id);
+  document.getElementById('prod-nome').value = p.nome;
+  document.getElementById('prod-preco').value = p.preco;
+  document.getElementById('prod-estoque').value = p.estoque;
+  openModal('modal-produto');
+}
+
+function deletarProduto(id){
+  if(!confirm('Remover produto?')) return;
+  DB.delete('produtos',id);
+  toast('Produto removido.','err');
+  renderProdutos();
+}
+
+function registrarVenda(){
+  const pid = parseInt(document.getElementById('venda-produto').value);
+  const cid = parseInt(document.getElementById('venda-cliente').value)||null;
+  const qtd = parseInt(document.getElementById('venda-qtd').value)||1;
+  const p = DB.find('produtos',pid);
+  if(!p){ toast('Selecione um produto!','err'); return; }
+  if(p.estoque<qtd){ toast('Estoque insuficiente!','err'); return; }
+  DB.insert('vendas_produtos',{produto_id:pid,produto_nome:p.nome,preco:p.preco,qtd,total:p.preco*qtd,data:today(),cliente_id:cid,barbearia_id:currentBarbearia});
+  DB.update('produtos',pid,{estoque:p.estoque-qtd});
+  toast('Venda registrada!','ok');
+  renderVendas(); renderProdutos();
+}
+
+function renderVendas(){
+  const vendas = DB.get('vendas_produtos').filter(v=>v.barbearia_id==currentBarbearia).sort((a,b)=>b.data>a.data?1:-1).slice(0,20);
+  const tbody = document.getElementById('tbl-vendas');
+  tbody.innerHTML='';
+  vendas.forEach(v=>{
+    const cli = v.cliente_id?DB.find('clientes',v.cliente_id):null;
+    tbody.innerHTML+=`<tr><td><strong>${v.produto_nome}</strong></td><td>${v.qtd}</td><td style="color:var(--gold)">${fmt(v.total)}</td><td>${fmtDate(v.data)}</td><td>${cli?.nome||'Avulso'}</td></tr>`;
+  });
+  if(!tbody.innerHTML) tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:16px">Sem vendas registradas</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════
+//  HISTÓRICO
+// ═══════════════════════════════════════════════════
+function renderHistorico(){
+  const busca = document.getElementById('busca-historico').value.toLowerCase();
+  const filtBarbeiro = document.getElementById('filtro-barbeiro-hist').value;
+  const barbeiros = DB.get('barbeiros').filter(b=>b.barbearia_id==currentBarbearia);
+
+  // Fill select
+  const sel = document.getElementById('filtro-barbeiro-hist');
+  const curVal = sel.value;
+  sel.innerHTML='<option value="">Todos os barbeiros</option>';
+  barbeiros.forEach(b=>{ const o=document.createElement('option'); o.value=b.id; o.textContent=b.nome; if(b.id==curVal) o.selected=true; sel.appendChild(o); });
+
+  let ags = DB.get('agendamentos').filter(a=>a.barbearia_id==currentBarbearia&&a.status==='concluido').sort((a,b)=>b.data>a.data?1:-1);
+  if(busca){
+    ags = ags.filter(a=>{
+      const cli = DB.find('clientes',a.cliente_id);
+      return (cli?.nome||'').toLowerCase().includes(busca)||(a.servico_nome||'').toLowerCase().includes(busca);
+    });
+  }
+  if(filtBarbeiro) ags = ags.filter(a=>a.barbeiro_id==filtBarbeiro);
+
+  const list = document.getElementById('historico-list');
+  list.innerHTML='';
+  if(!ags.length){ list.innerHTML='<p style="text-align:center;color:var(--text3);padding:28px">Nenhum atendimento encontrado</p>'; return; }
+  ags.slice(0,40).forEach(a=>{
+    const cli = DB.find('clientes',a.cliente_id);
+    const barb = DB.find('barbeiros',a.barbeiro_id);
+    list.innerHTML+=`<div class="historico-item">
+      <div class="historico-avatar">${cli?initials(cli.nome):'?'}</div>
+      <div class="historico-info">
+        <div class="historico-name">${cli?.nome||'—'}</div>
+        <div class="historico-detail">${a.servico_nome} · ${barb?.nome||'—'}</div>
+      </div>
+      <div class="historico-right">
+        <div class="historico-valor">${fmt(a.valor)}</div>
+        <div class="historico-data">${fmtDate(a.data)} ${a.horario}</div>
+      </div>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  SUGESTÃO IA
+// ═══════════════════════════════════════════════════
+const SUGESTOES_IA = {
+  oval:{
+    cortes:['Undercut','Pompadour','Crop Fade','Texturizado','Quiff'],
+    analise:'O rosto oval é considerado ideal para qualquer tipo de corte. Você tem simetria facial equilibrada, o que permite experimentar desde estilos clássicos como o <strong>Pompadour</strong> até modernos como o <strong>Crop Fade</strong>. Recomendamos o <strong>Undercut com textura</strong> para uma aparência atual e versátil.',
+    dica:'Evite franja muito pesada que pode encurtar visualmente o rosto.'
+  },
+  redondo:{
+    cortes:['Fade Alto','Mohawk','Pompadour','Quiff','Fohawk'],
+    analise:'Para rostos redondos, o objetivo é criar a ilusão de comprimento. O <strong>Fade Alto com volume no topo</strong> é ideal, pois alonga visualmente o rosto. O <strong>Pompadour</strong> e o <strong>Quiff</strong> também funcionam muito bem, adicionando altura sem largura.',
+    dica:'Evite cortes curtos uniformes que realçam a redondeza do rosto.'
+  },
+  quadrado:{
+    cortes:['Crop','Side Part','Ivy League','Soft Fade','Textured Fringe'],
+    analise:'Rostos quadrados têm mandíbula forte — o ideal é suavizar os ângulos. O <strong>Crop com franja texturizada</strong> é perfeito, assim como o <strong>Side Part</strong> clássico. Evite cortes que deixem os lados muito volumosos, o que acentuaria a largura.',
+    dica:'Um fade suave nas laterais harmoniza o rosto quadrado perfeitamente.'
+  },
+  longo:{
+    cortes:['Quiff Lateral','Undercut com Volume','Crop com Franja','Medium Length','Side Part'],
+    analise:'Para rostos longos, o objetivo é adicionar largura e reduzir a altura. O <strong>Quiff Lateral</strong> é excelente, assim como manter mais volume nas laterais com o <strong>Undercut suave</strong>. Evite estilos muito altos no topo.',
+    dica:'Barba cheia pode equilibrar bem o rosto longo, criando harmonia visual.'
+  },
+  triangular:{
+    cortes:['Side Part','Soft Taper','Ivy League','Textured Top','Classic Cut'],
+    analise:'Rostos triangulares têm testa mais larga e queixo mais fino. O <strong>Side Part</strong> com volume mínimo equilibra bem as proporções. O <strong>Soft Taper</strong> é outra excelente opção — mantém volume discreto no topo sem enfatizar a assimetria.',
+    dica:'Evite fade muito alto que deixa as laterais rasas e acentua a largura superior.'
+  },
+  diamante:{
+    cortes:['Side Swept','Textured Pompadour','Undercut','Soft Quiff','Classic Taper'],
+    analise:'O rosto diamante tem maçãs do rosto como ponto mais largo. O ideal é equilibrar testa e queixo. O <strong>Textured Pompadour</strong> adiciona volume discreto no topo, enquanto o <strong>Side Swept</strong> cria largura na testa de forma harmoniosa.',
+    dica:'Barba levemente trabalhada pode arredondar o queixo e criar ótimo equilíbrio.'
+  }
+};
+
+const CATALOGO_CORTES = [
+  {nome:'Undercut',emoji:'✂',tags:['moderno','versátil'],rostos:['oval','quadrado','longo']},
+  {nome:'Fade Alto',emoji:'⬆',tags:['tendência','urbano'],rostos:['redondo','oval']},
+  {nome:'Pompadour',emoji:'💈',tags:['clássico','elegante'],rostos:['oval','redondo']},
+  {nome:'Crop Fade',emoji:'🔪',tags:['atual','limpo'],rostos:['oval','triangular']},
+  {nome:'Side Part',emoji:'📐',tags:['formal','executivo'],rostos:['quadrado','longo','triangular','diamante']},
+  {nome:'Quiff',emoji:'🌊',tags:['retro','estilo'],rostos:['redondo','oval','longo']},
+  {nome:'Mohawk Soft',emoji:'⚡',tags:['ousado','urbano'],rostos:['redondo','oval']},
+  {nome:'Texturizado',emoji:'🌀',tags:['natural','casual'],rostos:['oval','quadrado']},
+  {nome:'Ivy League',emoji:'🎓',tags:['clássico','limpo'],rostos:['quadrado','triangular','longo']},
+  {nome:'Taper Clássico',emoji:'💈',tags:['atemporal','limpo'],rostos:['todos']},
+];
+
+function renderSugestoes(){
+  const clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+  fillSelect('ia-cliente',clientes,'id','nome','Selecione cliente...');
+  const grid = document.getElementById('cortes-catalogo');
+  grid.innerHTML='';
+  CATALOGO_CORTES.forEach(c=>{
+    grid.innerHTML+=`<div class="corte-card" onclick="this.classList.toggle('selected')">
+      <div class="corte-img">${c.emoji}</div>
+      <div class="corte-nome">${c.nome}</div>
+      <div class="corte-tags">${c.tags.map(t=>`<span class="corte-tag">${t}</span>`).join('')}</div>
+    </div>`;
+  });
+}
+
+function gerarSugestaoIA(){
+  const rosto = document.getElementById('ia-rosto').value;
+  const cabelo = document.getElementById('ia-cabelo').value;
+  const estilo = document.getElementById('ia-estilo').value;
+  const s = SUGESTOES_IA[rosto];
+  const res = document.getElementById('ia-resultado');
+  res.innerHTML=`<div class="ia-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div class="ia-badge">✨ Análise IA</div>
+      <span style="font-size:13px;color:var(--text3)">Rosto ${rosto} · Cabelo ${cabelo} · Estilo ${estilo}</span>
+    </div>
+    <p>${s.analise}</p>
+    <p style="margin-top:10px;color:var(--text3)"><strong>Dica do barbeiro:</strong> ${s.dica}</p>
+    <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">
+      ${s.cortes.map(c=>`<span class="badge gold">✂ ${c}</span>`).join('')}
+    </div>
+  </div>`;
+}
+
+function sugerirCorte(rosto){
+  const s = SUGESTOES_IA[rosto];
+  const el = document.getElementById('sugestao-ia-result');
+  el.style.display='block';
+  el.innerHTML=`<div class="ia-badge" style="margin-bottom:10px">✨ Sugestão para rosto ${rosto}</div>
+    <p style="font-size:13px;color:var(--text2);line-height:1.7">${s.analise}</p>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${s.cortes.map(c=>`<span class="badge gold">✂ ${c}</span>`).join('')}</div>
+    <p style="margin-top:8px;font-size:12px;color:var(--text3)">💡 ${s.dica}</p>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  FINANCEIRO
+// ═══════════════════════════════════════════════════
+function renderFinanceiro(){
+  const periodo = parseInt(document.getElementById('fin-periodo').value)||30;
+  const d0 = new Date(); d0.setDate(d0.getDate()-periodo);
+  const d0s = d0.toISOString().slice(0,10);
+  const ags = DB.get('agendamentos').filter(a=>a.barbearia_id==currentBarbearia&&a.status==='concluido'&&a.data>=d0s);
+  const vendas = DB.get('vendas_produtos').filter(v=>v.barbearia_id==currentBarbearia&&v.data>=d0s);
+
+  const totalCortes = ags.reduce((s,a)=>s+a.valor,0);
+  const totalProd = vendas.reduce((s,v)=>s+v.total,0);
+  const total = totalCortes+totalProd;
+  const ticket = ags.length ? totalCortes/ags.length : 0;
+
+  document.getElementById('fin-total').textContent = fmt(total);
+  document.getElementById('fin-cortes').textContent = ags.length;
+  document.getElementById('fin-ticket').textContent = fmt(ticket);
+  document.getElementById('fin-produtos').textContent = vendas.reduce((s,v)=>s+v.qtd,0);
+
+  // Chart
+  const days = Math.min(periodo,14);
+  const chartData=[];
+  for(let i=days-1;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    const fat = ags.filter(a=>a.data===ds).reduce((s,a)=>s+a.valor,0);
+    chartData.push({label:d.getDate()+'/'+(d.getMonth()+1),val:fat,ds});
+  }
+  const maxV = Math.max(...chartData.map(d=>d.val),1);
+  const chart = document.getElementById('chart-financeiro');
+  chart.innerHTML='';
+  const labels = document.getElementById('chart-labels');
+  labels.innerHTML='';
+  chartData.forEach(d=>{
+    const pct = Math.round((d.val/maxV)*130);
+    chart.innerHTML+=`<div class="chart-bar-item">
+      <div class="chart-bar" style="height:${pct}px" data-value="${fmt(d.val)}"></div>
+    </div>`;
+    labels.innerHTML+=`<div style="flex:1;text-align:center" class="chart-label">${d.label}</div>`;
+  });
+
+  // Por barbeiro
+  const barbeiros = DB.get('barbeiros').filter(b=>b.barbearia_id==currentBarbearia);
+  const finBarb = document.getElementById('fin-por-barbeiro');
+  finBarb.innerHTML='';
+  barbeiros.forEach(b=>{
+    const ba = ags.filter(a=>a.barbeiro_id==b.id);
+    const bf = ba.reduce((s,a)=>s+a.valor,0);
+    const pct = total>0?Math.round(bf/total*100):0;
+    finBarb.innerHTML+=`<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+        <span style="color:var(--text)">${b.nome}</span>
+        <span style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(bf)}</span>
+      </div>
+      <div style="height:5px;background:var(--bg4);border-radius:3px">
+        <div style="height:5px;border-radius:3px;background:var(--gold);width:${pct}%;transition:width 0.6s"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:3px">${ba.length} cortes · ${pct}% do total</div>
+    </div>`;
+  });
+
+  // Serviços
+  const svMap={};
+  ags.forEach(a=>{ if(!svMap[a.servico]) svMap[a.servico]={nome:a.servico_nome,qtd:0,receita:0}; svMap[a.servico].qtd++; svMap[a.servico].receita+=a.valor; });
+  const tbody = document.getElementById('fin-servicos');
+  tbody.innerHTML='';
+  Object.values(svMap).sort((a,b)=>b.receita-a.receita).forEach(s=>{
+    const pct = totalCortes>0?Math.round(s.receita/totalCortes*100):0;
+    tbody.innerHTML+=`<tr><td><strong>${s.nome}</strong></td><td>${s.qtd}</td><td style="color:var(--gold)">${fmt(s.receita)}</td><td><span class="badge gold">${pct}%</span></td></tr>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  RELATÓRIOS
+// ═══════════════════════════════════════════════════
+function gerarRelatorio(tipo){
+  const out = document.getElementById('relatorio-output');
+  const ags = DB.get('agendamentos').filter(a=>a.barbearia_id==currentBarbearia&&a.status==='concluido');
+
+  if(tipo==='faturamento'){
+    const fat = ags.reduce((s,a)=>s+a.valor,0);
+    const vendas = DB.get('vendas_produtos').filter(v=>v.barbearia_id==currentBarbearia);
+    const fatProd = vendas.reduce((s,v)=>s+v.total,0);
+    out.innerHTML=`<div class="card"><div class="card-header">📊 Relatório de Faturamento</div>
+    <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px">
+      <div class="stat-card gold"><div class="stat-label">Total Serviços</div><div class="stat-value gold">${fmt(fat)}</div></div>
+      <div class="stat-card green"><div class="stat-label">Total Produtos</div><div class="stat-value">${fmt(fatProd)}</div></div>
+      <div class="stat-card blue"><div class="stat-label">Receita Bruta</div><div class="stat-value">${fmt(fat+fatProd)}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Atend.</div><div class="stat-value">${ags.length}</div></div>
+    </div></div>`;
+  }
+  if(tipo==='clientes'){
+    const clientes = DB.get('clientes').filter(c=>c.barbearia_id==currentBarbearia);
+    out.innerHTML=`<div class="card"><div class="card-header">👥 Relatório de Clientes — ${clientes.length} cadastrados</div>
+    <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Visitas</th><th>Total Gasto</th><th>Perfil</th></tr></thead><tbody>
+    ${clientes.map(c=>{
+      const ca=ags.filter(a=>a.cliente_id==c.id);
+      const tf=ca.reduce((s,a)=>s+a.valor,0);
+      return `<tr><td><strong>${c.nome}</strong></td><td>${ca.length}</td><td style="color:var(--gold)">${fmt(tf)}</td>
+      <td>${ca.length>10?'<span class="badge gold">VIP</span>':ca.length>4?'<span class="badge green">Frequente</span>':'<span class="badge gray">Novo</span>'}</td></tr>`;
+    }).join('')}
+    </tbody></table></div></div>`;
+  }
+  if(tipo==='produtos'){
+    const produtos = DB.get('produtos').filter(p=>p.barbearia_id==currentBarbearia);
+    const vendas = DB.get('vendas_produtos').filter(v=>v.barbearia_id==currentBarbearia);
+    out.innerHTML=`<div class="card"><div class="card-header">🧴 Relatório de Produtos</div>
+    <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Estoque</th><th>Vendas</th><th>Receita</th></tr></thead><tbody>
+    ${produtos.map(p=>{
+      const vp=vendas.filter(v=>v.produto_id==p.id);
+      return `<tr><td><strong>${p.nome}</strong></td>
+      <td><span class="badge ${p.estoque<5?'red':p.estoque<10?'gold':'green'}">${p.estoque} unid.</span></td>
+      <td>${vp.reduce((s,v)=>s+v.qtd,0)}</td>
+      <td style="color:var(--gold)">${fmt(vp.reduce((s,v)=>s+v.total,0))}</td></tr>`;
+    }).join('')}
+    </tbody></table></div></div>`;
+  }
+  if(tipo==='barbeiros'){
+    const barbeiros = DB.get('barbeiros').filter(b=>b.barbearia_id==currentBarbearia);
+    out.innerHTML=`<div class="card"><div class="card-header">✂ Relatório de Barbeiros</div>
+    <div class="table-wrap"><table><thead><tr><th>Barbeiro</th><th>Atendimentos</th><th>Receita</th><th>Comissão</th><th>Rating</th></tr></thead><tbody>
+    ${barbeiros.map(b=>{
+      const ba=ags.filter(a=>a.barbeiro_id==b.id);
+      const fat=ba.reduce((s,a)=>s+a.valor,0);
+      const com=fat*(b.comissao||40)/100;
+      return `<tr><td><strong>${b.nome}</strong></td><td>${ba.length}</td>
+      <td style="color:var(--gold)">${fmt(fat)}</td>
+      <td style="color:var(--green)">${fmt(com)}</td>
+      <td>${'★'.repeat(Math.round(b.rating||4))} ${(b.rating||4).toFixed(1)}</td></tr>`;
+    }).join('')}
+    </tbody></table></div></div>`;
+  }
+  toast('Relatório gerado!','ok');
+}
+
+// ═══════════════════════════════════════════════════
+//  BARBEARIA PAGE
+// ═══════════════════════════════════════════════════
+function renderBarbeariaPage(){
+  const b = getBarbearia();
+  document.getElementById('barb-nome-input').value = b.nome||'';
+  document.getElementById('barb-cnpj').value = b.cnpj||'';
+  document.getElementById('barb-tel').value = b.telefone||'';
+  document.getElementById('barb-end').value = b.endereco||'';
+  document.getElementById('barb-open').value = b.abertura||'08:00';
+  document.getElementById('barb-close').value = b.fechamento||'20:00';
+  document.getElementById('barb-intervalo').value = b.intervalo||60;
+}
+
+function salvarBarbearia(){
+  DB.update('barbearias',currentBarbearia,{
+    nome:document.getElementById('barb-nome-input').value,
+    cnpj:document.getElementById('barb-cnpj').value,
+    telefone:document.getElementById('barb-tel').value,
+    endereco:document.getElementById('barb-end').value,
+    abertura:document.getElementById('barb-open').value,
+    fechamento:document.getElementById('barb-close').value,
+    intervalo:parseInt(document.getElementById('barb-intervalo').value),
+  });
+  toast('Configurações salvas!','ok');
+  // update select
+  const barb = getBarbearia();
+  const sel = document.getElementById('sel-barbearia');
+  if(sel.options[sel.selectedIndex]) sel.options[sel.selectedIndex].text='✂ '+barb.nome;
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+renderDashboard();
+</script>
+</body>
+</html>

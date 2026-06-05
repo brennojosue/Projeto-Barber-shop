@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Barbearia{% endblock %}</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: radial-gradient(circle at top, rgba(201, 168, 76, .08), transparent 28%), #090909;
+      color: #f3e9d2;
+      min-height: 100vh;
+    }
+
+    /* NAVBAR */
+    nav {
+      background: #111111;
+      color: #f3e9d2;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    nav .logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #d6b54b;
+    }
+
+    nav .nav-links {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    nav a {
+      color: #c9b783;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    nav a:hover {
+      color: #fff;
+    }
+
+    nav .btn-logout {
+      background: rgba(201, 168, 76, .15);
+      color: #f3e9d2;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(201, 168, 76, .3);
+    }
+
+    nav .btn-logout:hover {
+      background: rgba(201, 168, 76, .25);
+    }
+
+    /* FLASH MESSAGES */
+    .flash-container {
+      max-width: 480px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+    }
+
+    .flash {
+      padding: 10px 16px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .flash.erro {
+      background: rgba(193, 57, 43, .12);
+      color: #f7c6c5;
+      border: 1px solid rgba(193, 57, 43, .3);
+    }
+
+    .flash.sucesso {
+      background: rgba(150, 186, 109, .12);
+      color: #d9f3d1;
+      border: 1px solid rgba(150, 186, 109, .3);
+    }
+
+    /* CONTAINER PRINCIPAL */
+    .container {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    /* CARD */
+    .card {
+      background: #111111;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+      padding: 32px;
+    }
+
+    .card h2 {
+      margin-bottom: 24px;
+      font-size: 1.5rem;
+      color: #f3e9d2;
+    }
+
+    /* FORMULÁRIOS */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 10px;
+      background: #121212;
+      color: #f3e9d2;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .form-group input::placeholder,
+    .form-group select option {
+      color: #999;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: rgba(201, 168, 76, .8);
+      background: #171717;
+    }
+
+    /* BOTÕES */
+    .btn {
+      display: inline-block;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c9a84c 0%, #e8c96a 100%);
+      color: #111;
+      box-shadow: 0 8px 20px rgba(201, 168, 76, .24);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #e8c96a 0%, #f4dd90 100%);
+    }
+
+    .btn-danger {
+      background: #c0392b;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #a93226;
+    }
+
+    .btn-block {
+      width: 100%;
+      text-align: center;
+    }
+
+    /* LINK AUXILIAR */
+    .link-aux {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.88rem;
+      color: #555;
+    }
+
+    .link-aux a {
+      color: #2980b9;
+      text-decoration: none;
+    }
+
+    .link-aux a:hover {
+      text-decoration: underline;
+    }
+
+    /* SEÇÃO EXTRA (campos condicionais no cadastro) */
+    #campos-extras {
+      margin-top: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  {% if session.conta_id %}
+  <nav>
+    <span class="logo">✂ BarberPRO</span>
+    <div class="nav-links">
+      <span>{{ session.nome }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-logout">Sair</a>
+    </div>
+  </nav>
+  {% else %}
+  <nav>
+    <span class="logo">✂ BarberPRO</span>
+    <div class="nav-links">
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('cadastro') }}">Cadastro</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for categoria, mensagem in messages %}
+    <div class="flash {{ categoria }}">{{ mensagem }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  {% block conteudo %}{% endblock %}
+
+</body>
+
+</html>

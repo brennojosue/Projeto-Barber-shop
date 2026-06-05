@@ -1,0 +1,4565 @@
+{% extends "base.html" %}
+{% block titulo %}Painel da Barbearia{% endblock %}
+
+{% block conteudo %}
+<style>
+  /* ── RESET PARA O DASHBOARD (sobrescreve base.html) ── */
+  body {
+    background: #0d0d0d !important;
+    color: #f0ece4 !important;
+  }
+
+  nav {
+    display: none !important;
+  }
+
+  .flash-container {
+    display: none;
+  }
+
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #141414;
+    --bg3: #1a1a1a;
+    --bg4: #222;
+    --border: #2a2a2a;
+    --border2: #333;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --gold-dim: rgba(201, 168, 76, .12);
+    --gold-dim2: rgba(201, 168, 76, .22);
+    --text: #f0ece4;
+    --text2: #a09888;
+    --text3: #665e50;
+    --red: #d95555;
+    --red-dim: rgba(217, 85, 85, .12);
+    --green: #5a9e6f;
+    --green-dim: rgba(90, 158, 111, .12);
+    --blue: #4a7fc1;
+    --blue-dim: rgba(74, 127, 193, .12);
+    --radius: 8px;
+    --radius-lg: 14px;
+    --sidebar: 220px;
+    --transition: .18s ease;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  #bp-wrap {
+    display: flex;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: var(--sidebar);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform .25s;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .sidebar-logo .sub {
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-user {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .sidebar-user strong {
+    display: block;
+    color: var(--text2);
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  nav.sidebar-nav {
+    flex: 1;
+    padding: 12px 0;
+    overflow-y: auto;
+  }
+
+  .nav-section {
+    padding: 8px 20px 4px;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: var(--transition);
+    user-select: none;
+  }
+
+  .nav-item:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, .03);
+  }
+
+  .nav-item.active {
+    color: var(--gold);
+    border-left-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .nav-item .icon {
+    font-size: 16px;
+    width: 18px;
+    text-align: center;
+  }
+
+  .sidebar-bottom {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-quick {
+    padding: 12px 20px 16px;
+    margin-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-quick-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--gold);
+    color: #1a1200;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .sidebar-quick-btn:hover {
+    background: var(--gold2);
+  }
+
+  .btn-sair {
+    display: block;
+    width: 100%;
+    background: rgba(217, 85, 85, .1);
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 8px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: var(--transition);
+  }
+
+  .btn-sair:hover {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* MAIN */
+  #main {
+    margin-left: var(--sidebar);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar-date {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  #content {
+    padding: 28px;
+    flex: 1;
+  }
+
+  /* BUTTONS */
+  .btn-gold {
+    background: var(--gold);
+    color: #1a1200;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+
+  .btn-gold:hover {
+    background: var(--gold2);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .btn-danger {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 6px 13px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-danger:hover {
+    background: var(--red);
+    color: #fff;
+  }
+
+  .btn-sm {
+    background: var(--gold-dim);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 5px 11px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-sm:hover {
+    background: var(--gold);
+    color: #1a1200;
+  }
+
+  /* PAGES */
+  .page {
+    display: none;
+  }
+
+  .page.active {
+    display: block;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .page-header h2 {
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .page-header p {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gold);
+    opacity: .4;
+  }
+
+  .stat-card.green::before {
+    background: var(--green);
+  }
+
+  .stat-card.blue::before {
+    background: var(--blue);
+  }
+
+  .stat-card.red::before {
+    background: var(--red);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px;
+    color: var(--text);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .stat-value.gold {
+    color: var(--gold);
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: left;
+    padding: 11px 16px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background: rgba(255, 255, 255, .02);
+  }
+
+  td strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .badge.gold {
+    background: var(--gold-dim);
+    color: var(--gold);
+  }
+
+  .badge.green {
+    background: var(--green-dim);
+    color: var(--green);
+  }
+
+  .badge.red {
+    background: var(--red-dim);
+    color: var(--red);
+  }
+
+  .badge.blue {
+    background: var(--blue-dim);
+    color: var(--blue);
+  }
+
+  .badge.gray {
+    background: rgba(255, 255, 255, .06);
+    color: var(--text3);
+  }
+
+  /* AGENDA */
+  .agenda-header {
+    display: grid;
+    grid-template-columns: 80px repeat(7, 1fr);
+  }
+
+  .agenda-day-col {
+    text-align: center;
+    padding: 12px 4px;
+    border-left: 1px solid var(--border);
+  }
+
+  .agenda-day-col .day-name {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .agenda-day-col .day-num {
+    font-size: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--text2);
+  }
+
+  .agenda-day-col.today .day-num {
+    color: var(--gold);
+  }
+
+  .agenda-row {
+    display: grid;
+    grid-template-columns: 80px repeat(7, 1fr);
+    border-top: 1px solid var(--border);
+    min-height: 52px;
+  }
+
+  .agenda-time {
+    padding: 4px 12px 0;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .agenda-cell {
+    border-left: 1px solid var(--border);
+    padding: 3px;
+    min-height: 52px;
+    cursor: pointer;
+  }
+
+  .agenda-event {
+    background: var(--gold-dim2);
+    border-left: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 4px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    transition: var(--transition);
+  }
+
+  .agenda-event:hover {
+    background: rgba(201, 168, 76, .32);
+  }
+
+  .agenda-event .ev-name {
+    color: var(--gold2);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .agenda-event .ev-sub {
+    color: var(--text3);
+    font-size: 10px;
+  }
+
+  .agenda-event.green {
+    background: var(--green-dim);
+    border-left-color: var(--green);
+  }
+
+  .agenda-event.green .ev-name {
+    color: var(--green);
+  }
+
+  .agenda-event.red {
+    background: var(--red-dim);
+    border-left-color: var(--red);
+  }
+
+  .agenda-event.red .ev-name {
+    color: var(--red);
+  }
+
+  /* MINI AGENDA */
+  .mini-agenda {
+    padding: 14px 16px;
+  }
+
+  .mini-agenda-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mini-agenda-item:last-child {
+    border-bottom: none;
+  }
+
+  .mini-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--gold);
+    min-width: 44px;
+    margin-top: 1px;
+  }
+
+  .mini-info .name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .mini-info .detail {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* FORMS */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 12px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color var(--transition);
+    resize: vertical;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--gold);
+  }
+
+  .form-group input::placeholder {
+    color: var(--text3);
+  }
+
+  .form-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+
+  .form-section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border2);
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .75);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 540px;
+    max-width: 96vw;
+    max-height: 88vh;
+    overflow-y: auto;
+    transform: translateY(16px);
+    transition: transform .2s;
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    background: var(--bg2);
+    z-index: 1;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px;
+  }
+
+  .modal-close:hover {
+    color: var(--text);
+  }
+
+  .modal-body {
+    padding: 22px;
+  }
+
+  .modal-footer {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* TOAST */
+  #toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 240px;
+    animation: slideIn .2s ease;
+    border-left: 3px solid var(--gold);
+  }
+
+  .toast.success {
+    border-left-color: var(--green);
+  }
+
+  .toast.error {
+    border-left-color: var(--red);
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateX(20px);
+      opacity: 0
+    }
+
+    to {
+      transform: translateX(0);
+      opacity: 1
+    }
+  }
+
+  /* FLOATING BUTTON */
+
+  /* Gráfico barras SVG custom */
+  .ag-bar-wrap {
+    position: relative;
+    height: 220px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .ag-bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-width: 24px;
+  }
+
+  .ag-bar {
+    width: 100%;
+    border-radius: 5px 5px 0 0;
+    background: linear-gradient(180deg, var(--gold) 0%, rgba(201, 168, 76, .45) 100%);
+    min-height: 3px;
+    transition: height .55s cubic-bezier(.4, 0, .2, 1);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .ag-bar.highlight {
+    background: linear-gradient(180deg, #e8c96a 0%, #c9a84c 100%);
+    box-shadow: 0 0 10px rgba(201, 168, 76, .4);
+  }
+
+  .ag-bar.barb-blue {
+    background: linear-gradient(180deg, #4a7fc1 0%, rgba(74, 127, 193, .45) 100%);
+  }
+
+  .ag-bar:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: -38px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    color: var(--gold);
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .ag-bar-zero {
+    width: 100%;
+    height: 3px;
+    border-radius: 5px 5px 0 0;
+    background: var(--border);
+    min-height: 3px;
+  }
+
+  .ag-label {
+    font-size: 9px;
+    color: var(--text3);
+    margin-top: 5px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .ag-label.today {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Agenda customizável modal */
+  .agenda-custom-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .agenda-custom-day {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 8px;
+    min-height: 120px;
+  }
+
+  .agenda-custom-day.today-col {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .agenda-custom-day-header {
+    text-align: center;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .agenda-custom-day-header .day-n {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--text2);
+  }
+
+  .agenda-custom-day.today-col .day-n {
+    color: var(--gold);
+  }
+
+  .agenda-custom-day-header .day-w {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .ac-event {
+    background: var(--gold-dim2);
+    border-left: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 10px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: var(--transition);
+  }
+
+  .ac-event:hover {
+    background: rgba(201, 168, 76, .35);
+  }
+
+  .ac-event.green {
+    background: var(--green-dim);
+    border-left-color: var(--green);
+  }
+
+  .ac-event.red {
+    background: var(--red-dim);
+    border-left-color: var(--red);
+  }
+
+  .ac-event .ev-hora {
+    color: var(--gold);
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .ac-event.green .ev-hora {
+    color: var(--green);
+  }
+
+  .ac-event .ev-cli {
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ac-event .ev-svc {
+    color: var(--text3);
+    font-size: 9px;
+  }
+
+  /* FINANCEIRO */
+  .chart-bar-wrap {
+    padding: 16px 20px;
+  }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 140px;
+  }
+
+  .chart-bar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--gold) 0%, rgba(201, 168, 76, .5) 100%);
+    min-height: 4px;
+    transition: height .6s cubic-bezier(.4, 0, .2, 1);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .chart-bar:hover::after {
+    content: attr(data-value);
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: var(--gold);
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .chart-label {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* HISTORICO */
+  .historico-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+  }
+
+  .historico-item:last-child {
+    border-bottom: none;
+  }
+
+  .historico-item:hover {
+    background: rgba(255, 255, 255, .02);
+  }
+
+  .historico-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gold-dim2);
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .historico-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .historico-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .historico-detail {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .historico-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .historico-valor {
+    font-size: 13px;
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .historico-data {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* PRODUTOS */
+  .produto-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color var(--transition);
+  }
+
+  .produto-card:hover {
+    border-color: var(--border2);
+  }
+
+  .produto-icon {
+    font-size: 28px;
+  }
+
+  .produto-nome {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .produto-preco {
+    font-size: 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .produto-estoque {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .produtos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+
+  /* BARBEIROS */
+  .barbeiro-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .barb-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--gold-dim2);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .barb-nome {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .barb-esp {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .barb-stats {
+    display: flex;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .barb-stats span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .barb-stats strong {
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .barbeiros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+
+  /* SERVIÇOS */
+  .servico-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: all .2s;
+  }
+
+  .servico-card:hover {
+    background: var(--bg4);
+    border-color: var(--gold-dim);
+  }
+
+  .servico-card.editing {
+    background: linear-gradient(135deg, var(--bg3), var(--bg2));
+    border: 2px solid var(--gold-dim);
+  }
+
+  .servico-info {
+    flex: 1;
+  }
+
+  .servico-info .servico-nome {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .servico-info .servico-dur {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+  }
+
+  .servico-preco {
+    font-size: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .servicos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* MODO EDIÇÃO INLINE */
+  .servico-edit-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .servico-edit-field {
+    position: relative;
+  }
+
+  .servico-edit-field input {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .servico-edit-field input:focus {
+    outline: 0;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold-dim);
+  }
+
+  .servico-edit-field label {
+    display: block;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .servico-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn-edit-save {
+    background: var(--green);
+    color: #fff;
+    border: 0;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 12px;
+    transition: filter .15s;
+  }
+
+  .btn-edit-save:hover {
+    filter: brightness(1.1);
+  }
+
+  .btn-edit-cancel {
+    background: var(--border2);
+    color: var(--text2);
+    border: 0;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 12px;
+    transition: filter .15s;
+  }
+
+  .btn-edit-cancel:hover {
+    filter: brightness(1.2);
+  }
+
+  /* IA */
+  .ia-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(90deg, var(--gold-dim) 0%, rgba(74, 127, 193, .1) 100%);
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .ia-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .ia-card p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .ia-card strong {
+    color: var(--gold);
+  }
+
+  .corte-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color var(--transition);
+  }
+
+  .corte-card:hover {
+    border-color: var(--gold);
+  }
+
+  .corte-card.selected {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .corte-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: var(--bg4);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+
+  .corte-nome {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .corte-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .corte-tag {
+    font-size: 10px;
+    color: var(--text3);
+    background: var(--bg4);
+    border-radius: 20px;
+    padding: 2px 7px;
+  }
+
+  .cortes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  /* SEARCH */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .search-bar input {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    outline: none;
+    flex: 1;
+    min-width: 200px;
+    transition: border-color var(--transition);
+  }
+
+  .search-bar input:focus {
+    border-color: var(--gold);
+  }
+
+  .search-bar select {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+
+  .tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: var(--transition);
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .tab:hover {
+    color: var(--text2);
+  }
+
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border2);
+    border-radius: 4px;
+  }
+
+  /* OVERLAY MOBILE */
+  #overlay-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: rgba(0, 0, 0, .5);
+  }
+
+  .hamburger {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  @media(max-width:700px) {
+    :root {
+      --sidebar: 0px;
+    }
+
+    #sidebar {
+      transform: translateX(-220px);
+      width: 220px;
+    }
+
+    #sidebar.open {
+      transform: translateX(0);
+    }
+
+    #main {
+      margin-left: 0;
+    }
+
+    #overlay-menu {
+      display: block;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    #overlay-menu.show {
+      pointer-events: all;
+      opacity: 1;
+    }
+
+    .hamburger {
+      display: flex !important;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #content {
+      padding: 16px;
+    }
+  }
+</style>
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+  rel="stylesheet">
+
+<div id="bp-wrap">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">✂ BarberPRO</div>
+      <div class="sub">Sistema de Barbearia</div>
+    </div>
+    <div class="sidebar-user">
+      <strong id="sb-nome">{{ session.nome }}</strong>
+      <span style="font-size:11px;color:var(--text3)">painel da barbearia</span>
+    </div>
+    <div class="sidebar-quick">
+      <button class="sidebar-quick-btn" onclick="goPage('agenda')">📅 Agenda</button>
+      <button class="sidebar-quick-btn" onclick="goPage('mensagens')">💬 Mensagens</button>
+      <button class="sidebar-quick-btn" onclick="goPage('clientes')">👥 Clientes</button>
+      <button class="sidebar-quick-btn" onclick="goPage('barbeiros')">💈 Barbeiros</button>
+      <button class="sidebar-quick-btn" onclick="goPage('servicos')">✂ Serviços</button>
+      <button class="sidebar-quick-btn" onclick="goPage('horarios-semana')">🕐 Horários</button>
+      <button class="sidebar-quick-btn" onclick="goPage('analise-grafica')">📊 Análise Gráfica</button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" data-page="dashboard"><span class="icon">📊</span> Dashboard</div>
+      <div class="nav-item" data-page="agenda"><span class="icon">📅</span> Agenda</div>
+      <div class="nav-section">Cadastros</div>
+      <div class="nav-item" data-page="clientes"><span class="icon">👥</span> Clientes</div>
+      <div class="nav-item" data-page="barbeiros"><span class="icon">💈</span> Barbeiros</div>
+      <div class="nav-item" data-page="servicos"><span class="icon">✂</span> Serviços</div>
+      <div class="nav-item" data-page="produtos"><span class="icon">🧴</span> Produtos</div>
+      <div class="nav-section">Análise</div>
+      <div class="nav-item" data-page="historico"><span class="icon">📋</span> Histórico</div>
+      <div class="nav-item" data-page="sugestoes"><span class="icon">✨</span> Sugestão IA</div>
+      <div class="nav-item" data-page="financeiro"><span class="icon">💰</span> Financeiro</div>
+      <div class="nav-item" data-page="analise-grafica"><span class="icon">📈</span> Análise Gráfica</div>
+      <div class="nav-item" data-page="relatorios"><span class="icon">📋</span> Relatórios</div>
+      <div class="nav-section">Configuração</div>
+      <div class="nav-item" data-page="horarios-semana"><span class="icon">🕐</span> Horários / Semana</div>
+      <div class="nav-item" data-page="mensagens"><span class="icon">💬</span> Mensagens <span id="badge-msg"
+          style="display:none;background:#e74c3c;color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle">!</span>
+      </div>
+      <div class="nav-item" data-page="config"><span class="icon">🏪</span> Minha Barbearia</div>
+    </nav>
+     <div class="sidebar-bottom">
+      <a href="{{ url_for('index') }}" class="btn-sair" style="margin-bottom:8px;background:rgba(74,127,193,.1);color:#4a7fc1;border-color:#4a7fc1">🏠 Menu Principal</a>
+      <a href="{{ url_for('logout') }}" class="btn-sair">⬅ Sair</a>
+    </div>
+  </aside>
+  <div id="overlay-menu"></div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="topbar-date"></div>
+        <button class="btn-gold" onclick="openModal('modal-agendamento')">+ Agendar</button>
+      </div>
+    </header>
+
+    <div id="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Faturamento Hoje</div>
+            <div class="stat-value gold" id="stat-fat">R$ 0</div>
+            <div class="stat-sub" id="stat-fat-sub">0 concluídos</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Agendados Hoje</div>
+            <div class="stat-value" id="stat-agend">0</div>
+            <div class="stat-sub">pendentes</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-label">Clientes</div>
+            <div class="stat-value" id="stat-cli">0</div>
+            <div class="stat-sub">total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Próximo</div>
+            <div class="stat-value" id="stat-prox" style="font-size:22px;margin-top:4px">—</div>
+            <div class="stat-sub" id="stat-prox-nome">sem agendamentos</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">Agendamentos de Hoje <button class="btn-sm" onclick="goPage('agenda')">Ver agenda
+                →</button></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Horário</th>
+                    <th>Cliente</th>
+                    <th>Serviço</th>
+                    <th>Barbeiro</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-ags"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">Resumo do Dia</div>
+            <div class="mini-agenda" id="dash-resumo"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AGENDA ── -->
+      <div class="page" id="page-agenda">
+        <div class="page-header" style="margin-bottom:12px">
+          <div>
+            <h2>📅 Agenda Semanal</h2>
+            <p id="agenda-label" style="color:var(--text3);font-size:13px"></p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="agenda-filtro-barb" onchange="renderAgenda()"
+              style="background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:13px;padding:7px 12px;border-radius:var(--radius);outline:none;cursor:pointer">
+              <option value="">Todos os barbeiros</option>
+            </select>
+            <button class="btn-ghost" id="btn-ant">← Anterior</button>
+            <button class="btn-ghost" id="btn-hoje">Hoje</button>
+            <button class="btn-ghost" id="btn-prox">Próxima →</button>
+            <button class="btn-gold" onclick="openModal('modal-agendamento')">+ Agendar</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;color:var(--text3)">
+          <span><span
+              style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(201,168,76,.25);border-left:3px solid var(--gold);margin-right:4px;vertical-align:middle"></span>Pendente</span>
+          <span><span
+              style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(39,174,96,.25);border-left:3px solid var(--green);margin-right:4px;vertical-align:middle"></span>Concluído</span>
+          <span><span
+              style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(231,76,60,.2);border-left:3px solid var(--red);margin-right:4px;vertical-align:middle"></span>Cancelado</span>
+          <span style="margin-left:auto;font-style:italic">💡 Clique num evento para editar · Clique numa célula vazia
+            para agendar</span>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+          <div id="gcal-header"
+            style="display:grid;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:10;background:var(--bg2)">
+          </div>
+          <div style="overflow-y:auto;max-height:680px">
+            <div id="gcal-body" style="position:relative"></div>
+          </div>
+        </div>
+        <div id="agenda-resumo-dia" style="margin-top:18px"></div>
+      </div>
+
+      <!-- ── NOVO AGENDAMENTO (página) ── -->
+      <div class="page" id="page-agendamento">
+        <div class="page-header">
+          <div>
+            <h2>Novo Agendamento</h2>
+            <p>Agende um horário para um cliente</p>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">📅 Dados do Agendamento</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Cliente</label>
+              <select id="pag-cliente">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Barbeiro</label>
+              <select id="pag-barbeiro">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Data</label>
+              <input type="date" id="pag-data">
+            </div>
+            <div class="form-group">
+              <label>Horário</label>
+              <select id="pag-horario">
+                <option value="">Selecione barbeiro e data</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Serviço</label>
+              <select id="pag-servico">
+                <option value="">Carregando serviços...</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" onclick="goPage('agenda')">Cancelar</button>
+            <button class="btn-gold" onclick="salvarAgendamentoPag()">✓ Confirmar Agendamento</button>
+          </div>
+        </div>
+        <!-- Sugestão IA inline -->
+        <div class="form-section">
+          <div class="form-section-title">✨ Sugestão de Corte (IA)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn-ghost" onclick="sugerirCorte('oval')">Oval</button>
+            <button class="btn-ghost" onclick="sugerirCorte('redondo')">Redondo</button>
+            <button class="btn-ghost" onclick="sugerirCorte('quadrado')">Quadrado</button>
+            <button class="btn-ghost" onclick="sugerirCorte('longo')">Longo</button>
+            <button class="btn-ghost" onclick="sugerirCorte('triangular')">Triangular</button>
+          </div>
+          <div id="ia-inline" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- ── CLIENTES ── -->
+      <div class="page" id="page-clientes">
+        <div class="page-header">
+          <div>
+            <h2>Clientes</h2>
+            <p id="sub-clientes">carregando...</p>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="busca-cliente" placeholder="🔍 Buscar cliente..." oninput="filtrarClientes()">
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Telefone</th>
+                  <th>Visitas</th>
+                  <th>Total Gasto</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-clientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BARBEIROS ── -->
+      <div class="page" id="page-barbeiros">
+        <div class="page-header">
+          <div>
+            <h2>Barbeiros</h2>
+            <p>Equipe da barbearia</p>
+          </div>
+          <button class="btn-gold" onclick="openModal('modal-barbeiro')">+ Novo Barbeiro</button>
+        </div>
+        <div class="barbeiros-grid" id="barbeiros-grid"></div>
+      </div>
+
+      <!-- ── SERVIÇOS ── -->
+      <div class="page" id="page-servicos">
+        <div class="page-header">
+          <div>
+            <h2>Serviços</h2>
+            <p>Cadastre os serviços da sua barbearia com nome e preço</p>
+          </div>
+          <button class="btn-gold" onclick="openModal('modal-servico')">+ Novo Serviço</button>
+        </div>
+        <div class="servicos-lista" id="servicos-lista">
+          <p style="color:var(--text3);text-align:center;padding:32px">Nenhum serviço cadastrado ainda.</p>
+        </div>
+      </div>
+
+      <!-- ── PRODUTOS ── -->
+      <div class="page" id="page-produtos">
+        <div class="page-header">
+          <div>
+            <h2>Produtos</h2>
+            <p>Estoque e vendas adicionais</p>
+          </div>
+          <button class="btn-gold" onclick="openModal('modal-produto')">+ Novo Produto</button>
+        </div>
+        <div class="tabs" id="tabs-produtos">
+          <div class="tab active" data-tab="estoque">Estoque</div>
+          <div class="tab" data-tab="venda">Registrar Venda</div>
+        </div>
+        <div id="tab-estoque">
+          <div class="produtos-grid" id="produtos-grid"></div>
+        </div>
+        <div id="tab-venda" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title">🧴 Registrar Venda de Produto</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Produto</label><select id="venda-produto"></select></div>
+              <div class="form-group"><label>Cliente (opcional)</label><select id="venda-cliente">
+                  <option value="">— avulso —</option>
+                </select></div>
+              <div class="form-group"><label>Quantidade</label><input type="number" id="venda-qtd" min="1" value="1">
+              </div>
+            </div>
+            <div class="form-actions"><button class="btn-gold" onclick="registrarVenda()">✓ Registrar Venda</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <div class="card-header">Últimas Vendas</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Qtd</th>
+                    <th>Valor</th>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-vendas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HISTÓRICO ── -->
+      <div class="page" id="page-historico">
+        <div class="page-header">
+          <div>
+            <h2>Histórico de Cortes</h2>
+            <p>Todos os atendimentos concluídos</p>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="busca-hist" placeholder="🔍 Buscar..." oninput="filtrarHistorico()">
+          <select id="filtro-barb-hist" onchange="filtrarHistorico()">
+            <option value="">Todos os barbeiros</option>
+          </select>
+        </div>
+        <div class="card" id="historico-list"></div>
+      </div>
+
+      <!-- ── SUGESTÃO IA ── -->
+      <div class="page" id="page-sugestoes">
+        <div class="page-header">
+          <div>
+            <h2>Sugestão de Cortes</h2>
+            <div class="ia-badge" style="margin-top:6px">✨ Análise Inteligente</div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">👤 Perfil do Cliente</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Formato do Rosto</label>
+              <select id="ia-rosto">
+                <option value="oval">Oval</option>
+                <option value="redondo">Redondo</option>
+                <option value="quadrado">Quadrado</option>
+                <option value="longo">Longo / Retangular</option>
+                <option value="triangular">Triangular</option>
+                <option value="diamante">Diamante</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Tipo de Cabelo</label>
+              <select id="ia-cabelo">
+                <option value="liso">Liso</option>
+                <option value="ondulado">Ondulado</option>
+                <option value="cacheado">Cacheado</option>
+                <option value="crespo">Crespo</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Estilo de Vida</label>
+              <select id="ia-estilo">
+                <option value="casual">Casual / Descontraído</option>
+                <option value="formal">Formal / Executivo</option>
+                <option value="moderno">Moderno / Urbano</option>
+                <option value="classico">Clássico</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions"><button class="btn-gold" onclick="gerarSugestaoIA()">✨ Gerar Sugestão</button></div>
+        </div>
+        <div id="ia-resultado"></div>
+        <div class="cortes-grid" id="cortes-catalogo"></div>
+      </div>
+
+      <!-- ── FINANCEIRO ── -->
+      <!-- ── ANÁLISE GRÁFICA ── -->
+      <div class="page" id="page-analise-grafica">
+        <div class="page-header">
+          <div>
+            <h2>📊 Análise Gráfica Financeira</h2>
+            <p>Faturamento diário com filtro por barbeiro</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select id="ag-barbeiro" onchange="renderAnaliseGrafica()"
+              style="background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:13px;padding:8px 12px;border-radius:var(--radius);outline:none;min-width:180px">
+              <option value="">Todos os barbeiros</option>
+            </select>
+            <select id="ag-periodo" onchange="renderAnaliseGrafica()"
+              style="background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:13px;padding:8px 12px;border-radius:var(--radius);outline:none">
+              <option value="7">Últimos 7 dias</option>
+              <option value="14" selected>Últimos 14 dias</option>
+              <option value="30">Últimos 30 dias</option>
+              <option value="60">Últimos 60 dias</option>
+              <option value="90">Últimos 90 dias</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPIs do período filtrado -->
+        <div class="stats-grid" id="ag-kpis">
+          <div class="stat-card">
+            <div class="stat-label">Faturamento do Período</div>
+            <div class="stat-value gold" id="ag-total">R$ 0</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Atendimentos</div>
+            <div class="stat-value" id="ag-qtd">0</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-label">Ticket Médio</div>
+            <div class="stat-value" id="ag-ticket">R$ 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Melhor Dia</div>
+            <div class="stat-value gold" id="ag-melhor">—</div>
+            <div class="stat-sub" id="ag-melhor-val"></div>
+          </div>
+        </div>
+
+        <!-- Gráfico de Barras Principal -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header">
+            <span>💹 Faturamento por Dia</span>
+            <span id="ag-chart-sub" style="font-size:12px;color:var(--text3)"></span>
+          </div>
+          <div style="padding:24px 20px 12px">
+            <div id="ag-chart-container"
+              style="position:relative;height:220px;display:flex;align-items:flex-end;gap:6px;overflow-x:auto">
+              <div style="color:var(--text3);font-size:13px;text-align:center;width:100%;padding-top:80px">Carregando...
+              </div>
+            </div>
+            <div id="ag-chart-labels" style="display:flex;gap:6px;margin-top:8px;padding:0 2px"></div>
+          </div>
+        </div>
+
+        <!-- Grid de análise: serviços + comparativo barbeiros -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px" id="ag-grid-bottom">
+          <div class="card">
+            <div class="card-header">🏆 Top Serviços no Período</div>
+            <div style="padding:16px" id="ag-servicos"></div>
+          </div>
+          <div class="card">
+            <div class="card-header" id="ag-barb-header">💈 Comparativo Barbeiros</div>
+            <div style="padding:16px" id="ag-barbeiros-comp"></div>
+          </div>
+        </div>
+
+        <!-- Tabela detalhada por dia -->
+        <div class="card">
+          <div class="card-header">📋 Detalhamento por Dia</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Atendimentos</th>
+                  <th>Faturamento</th>
+                  <th>Média por Atend.</th>
+                  <th>Barbeiro Destaque</th>
+                </tr>
+              </thead>
+              <tbody id="ag-tabela"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RELATÓRIOS ── -->
+      <div class="page" id="page-relatorios">
+        <div class="page-header">
+          <div>
+            <h2>Relatórios</h2>
+            <p>Exportação e análise de dados</p>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+          <div class="card" style="cursor:pointer" onclick="gerarRelatorio('faturamento')">
+            <div style="padding:20px">
+              <div style="font-size:28px;margin-bottom:10px">📊</div>
+              <div style="font-size:14px;font-weight:500;margin-bottom:4px">Faturamento</div>
+              <div style="font-size:12px;color:var(--text3)">Receitas por período, barbeiro e serviço</div>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer" onclick="gerarRelatorio('clientes')">
+            <div style="padding:20px">
+              <div style="font-size:28px;margin-bottom:10px">👥</div>
+              <div style="font-size:14px;font-weight:500;margin-bottom:4px">Clientes</div>
+              <div style="font-size:12px;color:var(--text3)">Frequência, fidelidade e perfil</div>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer" onclick="gerarRelatorio('produtos')">
+            <div style="padding:20px">
+              <div style="font-size:28px;margin-bottom:10px">🧴</div>
+              <div style="font-size:14px;font-weight:500;margin-bottom:4px">Produtos</div>
+              <div style="font-size:12px;color:var(--text3)">Estoque, vendas e mais vendidos</div>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer" onclick="gerarRelatorio('barbeiros')">
+            <div style="padding:20px">
+              <div style="font-size:28px;margin-bottom:10px">✂</div>
+              <div style="font-size:14px;font-weight:500;margin-bottom:4px">Barbeiros</div>
+              <div style="font-size:12px;color:var(--text3)">Desempenho, atendimentos e receita</div>
+            </div>
+          </div>
+        </div>
+        <div id="relatorio-output" style="margin-top:20px"></div>
+      </div>
+
+      <!-- ── CONFIG BARBEARIA ── -->
+      <div class="page" id="page-config">
+        <div class="page-header">
+          <div>
+            <h2>Minha Barbearia</h2>
+            <p>Configurações gerais</p>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">🏪 Dados da Barbearia</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Nome</label><input type="text" id="cfg-nome" placeholder="Nome da barbearia">
+            </div>
+            <div class="form-group"><label>CNPJ</label><input type="text" id="cfg-cnpj"
+                placeholder="00.000.000/0000-00"></div>
+            <div class="form-group"><label>Telefone</label><input type="text" id="cfg-tel"
+                placeholder="(00) 00000-0000"></div>
+            <div class="form-group"><label>Endereço</label><input type="text" id="cfg-end"
+                placeholder="Rua, número, bairro"></div>
+            <div class="form-group"><label>Horário de Abertura</label><input type="time" id="cfg-open" value="08:00">
+            </div>
+            <div class="form-group"><label>Horário de Fechamento</label><input type="time" id="cfg-close" value="20:00">
+            </div>
+            <div class="form-group"><label>Intervalo entre Horários</label>
+              <select id="cfg-intv">
+                <option value="30">30 minutos</option>
+                <option value="45">45 minutos</option>
+                <option value="60" selected>1 hora</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions"><button class="btn-gold" onclick="salvarConfig()">✓ Salvar Configurações</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FINANCEIRO UNIFICADO ── -->
+      <div class="page" id="page-financeiro">
+        <div class="page-header">
+          <div>
+            <h2>💰 Financeiro</h2>
+            <p>Faturamento geral e por barbeiro</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="fin-barbeiro" onchange="renderFinanceiro()"
+              style="background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:13px;padding:8px 12px;border-radius:var(--radius);outline:none;min-width:170px">
+              <option value="">Todos os barbeiros</option>
+            </select>
+            <select id="fin-periodo" onchange="renderFinanceiro()"
+              style="background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:13px;padding:8px 12px;border-radius:var(--radius);outline:none">
+              <option value="7">Últimos 7 dias</option>
+              <option value="30" selected>Últimos 30 dias</option>
+              <option value="90">Últimos 90 dias</option>
+            </select>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Faturamento Total</div>
+            <div class="stat-value gold" id="fin-total">R$ 0</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Cortes Realizados</div>
+            <div class="stat-value" id="fin-cortes">0</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-label">Ticket Médio</div>
+            <div class="stat-value" id="fin-ticket">R$ 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Produtos Vendidos</div>
+            <div class="stat-value" id="fin-produtos">R$ 0</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">Faturamento Diário</div>
+            <div class="chart-bar-wrap">
+              <div class="chart-bars" id="chart-fin"></div>
+              <div id="chart-labels" style="display:flex;gap:8px;margin-top:6px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header" id="fin-barb-header">Por Barbeiro</div>
+            <div style="padding:16px" id="fin-barbeiros"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-header">Serviços Mais Realizados</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Serviço</th>
+                  <th>Qtd</th>
+                  <th>Receita</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody id="fin-servicos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HORÁRIOS POR DIA DA SEMANA ── -->
+      <div class="page" id="page-horarios-semana">
+        <div class="page-header">
+          <div>
+            <h2>🕐 Horários de Funcionamento</h2>
+            <p>Configure os horários disponíveis para cada dia da semana</p>
+          </div>
+          <button class="btn-gold" onclick="salvarHorariosSemana()">✓ Salvar Horários</button>
+        </div>
+        <div class="card">
+          <div class="card-header">Configuração por Dia</div>
+          <div style="padding:20px">
+            <div style="display:grid;gap:12px" id="horarios-semana-grid">
+              <!-- Renderizado via JS -->
+            </div>
+            <div
+              style="margin-top:20px;padding:14px;background:var(--gold-dim);border:1px solid var(--gold);border-radius:var(--radius);font-size:13px;color:var(--text2)">
+              💡 <strong>Nota:</strong> Os agendamentos serão criados em intervalos de <strong>15 minutos</strong>
+              dentro dos horários configurados. Marque um dia como "Fechado" para bloquear agendamentos.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MENSAGENS (canal cliente ↔ barbearia) ── -->
+      <div class="page" id="page-mensagens">
+        <div class="page-header">
+          <div>
+            <h2>💬 Mensagens</h2>
+            <p>Canal de comunicação com seus clientes</p>
+          </div>
+          <div id="msg-cliente-info" style="font-size:13px;color:var(--text3)"></div>
+        </div>
+        <!-- select oculto mantido para compatibilidade com JS legado -->
+        <select id="msg-cliente-select" style="display:none"></select>
+        <div id="msg-agendados-hoje" style="display:none"></div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:16px;height:580px">
+          <!-- Lista de clientes -->
+          <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+            <div style="padding:0;border-bottom:1px solid var(--border)">
+              <div style="padding:8px 10px;border-bottom:1px solid var(--border)">
+                <button onclick="mostrarNovaConversa()" style="width:100%;background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold);padding:8px;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
+                  ✏ Nova conversa
+                </button>
+              </div>
+              <div style="display:flex;border-bottom:1px solid var(--border)">
+                <button id="msg-tab-conv" onclick="setMsgTab('conv')"
+                  style="flex:1;padding:11px 8px;background:var(--gold-dim);border:none;border-bottom:2px solid var(--gold);color:var(--gold);font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--transition)">Conversas</button>
+                <button id="msg-tab-hoje" onclick="setMsgTab('hoje')"
+                  style="flex:1;padding:11px 8px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--transition)">Agendados
+                  Hoje <span id="msg-badge-hoje"
+                    style="display:none;background:var(--gold);color:#111;font-size:10px;padding:1px 6px;border-radius:99px;margin-left:4px">0</span></button>
+              </div>
+            </div>
+            <!-- Aba: conversas existentes -->
+            <div id="msg-painel-conv" style="flex:1;overflow-y:auto"></div>
+            <!-- Aba: agendados hoje sem conversa -->
+            <div id="msg-painel-hoje" style="flex:1;overflow-y:auto;display:none"></div>
+          </div>
+          <!-- Chat -->
+          <div class="card" style="padding:0;display:flex;flex-direction:column;overflow:hidden">
+            <div id="msg-chat-header"
+              style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;color:var(--text2);display:flex;align-items:center;justify-content:space-between">
+              <span>Selecione uma conversa</span>
+              <span id="msg-chat-ag-badge"
+                style="display:none;font-size:11px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:2px 10px"></span>
+            </div>
+            <div id="msg-chat-body"
+              style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px"></div>
+            <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px" id="msg-input-wrap">
+              <input type="text" id="msg-input" placeholder="Digite sua mensagem..."
+                style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 14px;color:var(--text);font-size:13px;outline:none"
+                onkeydown="if(event.key==='Enter')enviarMensagem()">
+              <button class="btn-gold" onclick="enviarMensagem()">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AGENDA POR BARBEIRO (mantido internamente para agenda customizável) ── -->
+      <div class="page" id="page-agenda-barbeiro" style="display:none!important"></div>
+      <!-- ── FINANCEIRO POR BARBEIRO (mantido internamente) ── -->
+      <div class="page" id="page-financeiro-barbeiro" style="display:none!important"></div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /bp-wrap -->
+
+<!-- ══ MODAIS ══ -->
+
+<!-- Modal Agendamento -->
+<div class="modal-overlay" id="modal-agendamento">
+  <div class="modal">
+    <div class="modal-header"><span>Novo Agendamento</span><button class="modal-close"
+        onclick="closeModal('modal-agendamento')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Cliente</label><select id="m-cliente"></select></div>
+        <div class="form-group"><label>Barbeiro</label><select id="m-barbeiro"></select></div>
+        <div class="form-group"><label>Data</label><input type="date" id="m-data"></div>
+        <div class="form-group"><label>Horário</label><select id="m-horario">
+            <option value="">—</option>
+          </select></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Serviço</label>
+          <select id="m-servico">
+            <option value="">Carregando...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-agendamento')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarAgendamentoModal()">✓ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Barbeiro -->
+<div class="modal-overlay" id="modal-barbeiro">
+  <div class="modal">
+    <div class="modal-header"><span id="modal-barb-title">Novo Barbeiro</span><button class="modal-close"
+        onclick="closeModal('modal-barbeiro')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="barb-edit-id">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1"><label>Nome Completo</label><input type="text" id="barb-nome"
+            placeholder="Ex: Carlos Mendes"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Especialidade</label><input type="text" id="barb-esp"
+            placeholder="Ex: Degradê, Coloração..."></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-barbeiro')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarBarbeiro()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Serviço -->
+<div class="modal-overlay" id="modal-servico">
+  <div class="modal">
+    <div class="modal-header"><span id="modal-sv-title">Novo Serviço</span><button class="modal-close"
+        onclick="closeModal('modal-servico')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="sv-edit-id">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1"><label>Nome do Serviço</label><input type="text" id="sv-nome"
+            placeholder="Ex: Corte Degradê, Barba, Hidratação..."></div>
+        <div class="form-group"><label>Duração (minutos)</label><input type="number" id="sv-dur" min="10" step="5"
+            value="30" placeholder="30"></div>
+        <div class="form-group"><label>Preço (R$)</label><input type="number" id="sv-preco" min="0" step="0.50"
+            placeholder="0,00"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-servico')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarServico()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Produto -->
+<div class="modal-overlay" id="modal-produto">
+  <div class="modal">
+    <div class="modal-header"><span id="modal-prod-title">Novo Produto</span><button class="modal-close"
+        onclick="closeModal('modal-produto')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="prod-edit-id">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1"><label>Nome do Produto</label><input type="text" id="prod-nome"
+            placeholder="Ex: Pomada Modeladora"></div>
+        <div class="form-group"><label>Preço (R$)</label><input type="number" id="prod-preco" min="0" step="0.01"
+            placeholder="0,00"></div>
+        <div class="form-group"><label>Estoque Inicial</label><input type="number" id="prod-estoque" min="0"
+            placeholder="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-produto')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarProduto()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalhe Agendamento -->
+<div class="modal-overlay" id="modal-detalhe">
+  <div class="modal">
+    <div class="modal-header"><span>Detalhes do Agendamento</span><button class="modal-close"
+        onclick="closeModal('modal-detalhe')">✕</button></div>
+    <div class="modal-body" id="detalhe-body"></div>
+    <div class="modal-footer" id="detalhe-footer"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- Modal Editar Agendamento -->
+<div class="modal-overlay" id="modal-editar-ag">
+  <div class="modal">
+    <div class="modal-header"><span>✏ Editar Agendamento</span><button class="modal-close"
+        onclick="closeModal('modal-editar-ag')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-ag-id">
+      <div class="form-grid">
+        <div class="form-group"><label>Cliente</label><select id="edit-ag-cliente"></select></div>
+        <div class="form-group"><label>Barbeiro</label><select id="edit-ag-barbeiro"></select></div>
+        <div class="form-group"><label>Data</label><input type="date" id="edit-ag-data"></div>
+        <div class="form-group"><label>Horário</label><select id="edit-ag-horario">
+            <option value="">—</option>
+          </select></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Serviço</label><select id="edit-ag-servico"></select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1"><label>Status</label>
+          <select id="edit-ag-status">
+            <option value="pendente">⏳ Pendente</option>
+            <option value="confirmado">✓ Confirmado</option>
+            <option value="concluido">✅ Concluído</option>
+            <option value="cancelado">✕ Cancelado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger" id="edit-ag-del-btn">🗑 Excluir</button>
+      <button class="btn-ghost" style="background:rgba(39,174,96,.12);border-color:rgba(39,174,96,.3);color:#27ae60"
+        id="edit-ag-concluir-btn">✅ Concluir</button>
+      <button class="btn-ghost" style="background:rgba(52,152,219,.1);border-color:rgba(52,152,219,.3);color:#3498db"
+        id="edit-ag-postergar-btn">⏰ Postergar 30min</button>
+      <button class="btn-ghost" onclick="closeModal('modal-editar-ag')">Cancelar</button>
+      <button class="btn-gold" onclick="salvarEdicaoAgendamento()">✓ Salvar Alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Agenda Customizável -->
+<div class="modal-overlay" id="modal-agenda-custom" style="align-items:flex-start;padding-top:32px">
+  <div class="modal" style="width:96vw;max-width:1100px;max-height:90vh">
+    <div class="modal-header" style="position:sticky;top:0;z-index:10;background:var(--bg2)">
+      <span>📅 Agenda Customizável</span>
+      <div style="display:flex;gap:10px;align-items:center">
+        <select id="ac-barbeiro" onchange="renderAgendaCustom()"
+          style="background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:13px;padding:6px 10px;border-radius:var(--radius);outline:none">
+          <option value="">Todos os barbeiros</option>
+        </select>
+        <button class="btn-ghost" id="ac-ant">←</button>
+        <button class="btn-ghost" id="ac-hoje">Hoje</button>
+        <button class="btn-ghost" id="ac-prox">→</button>
+        <button class="btn-gold" onclick="openModal('modal-agendamento')">+ Novo</button>
+        <button class="modal-close" onclick="closeModal('modal-agenda-custom')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:16px">
+      <div id="ac-semana-label" style="font-size:13px;color:var(--text3);margin-bottom:10px;text-align:center"></div>
+      <div class="agenda-custom-grid" id="ac-grid"></div>
+      <!-- Resumo abaixo do calendário customizável -->
+      <div id="ac-resumo" style="margin-top:18px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Buttons -->
+
+<script>
+  // ═══════════════════════════════════════════════════
+  //  ESTADO LOCAL (cache dos dados da API)
+  // ═══════════════════════════════════════════════════
+  let STATE = {
+    barbeiros: [],
+    servicos: [],
+    clientes: [],
+    produtos: [],
+    agendamentos: [],
+    vendas: [],
+  };
+
+  // ═══════════════════════════════════════════════════
+  //  HELPERS
+  // ═══════════════════════════════════════════════════
+  const fmt = v => 'R$ ' + parseFloat(v || 0).toFixed(2).replace('.', ',');
+  const fmtD = s => { if (!s) return '—'; const [y, m, d] = s.slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
+  const hora = s => s ? s.slice(11, 16) : '—';
+  const ini = n => (n || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  function toast(msg, type = 'info') {
+    const t = document.createElement('div');
+    t.className = 'toast ' + (type === 'ok' ? 'success' : type === 'err' ? 'error' : '');
+    t.innerHTML = (type === 'ok' ? '✓' : type === 'err' ? '✕' : 'ℹ') + ' ' + msg;
+    document.getElementById('toast-container').appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  async function api(method, path, body) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(path, opts);
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erro || 'Erro na requisição');
+    return j;
+  }
+
+  function fillSel(id, items, valF = 'id', lblF = 'nome', placeholder = 'Selecione...') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = `<option value="">${placeholder}</option>`;
+    items.forEach(i => el.innerHTML += `<option value="${i[valF]}">${i[lblF]}</option>`);
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  CARREGA DADOS BASE
+  // ═══════════════════════════════════════════════════
+  async function carregarBase() {
+    const [barb, serv, cli, prod, barbearia] = await Promise.all([
+      api('GET', '/api/barbeiros'),
+      api('GET', '/api/servicos'),
+      api('GET', '/api/clientes'),
+      api('GET', '/api/produtos'),
+      api('GET', '/api/barbearia'),
+    ]);
+    STATE.barbeiros = barb;
+    STATE.servicos = serv;
+    STATE.clientes = cli;
+    STATE.produtos = prod;
+    STATE.barbearia = barbearia;
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  NAVEGAÇÃO
+  // ═══════════════════════════════════════════════════
+  const PAGE_TITLES = {
+    dashboard: 'Dashboard', agenda: 'Agenda', agendamento: 'Novo Agendamento',
+    clientes: 'Clientes', barbeiros: 'Barbeiros', servicos: 'Serviços',
+    produtos: 'Produtos', historico: 'Histórico', sugestoes: 'Sugestão IA',
+    financeiro: '💰 Financeiro', 'analise-grafica': '📊 Análise Gráfica',
+    relatorios: 'Relatórios', 'horarios-semana': '🕐 Horários / Semana',
+    mensagens: '💬 Mensagens', config: 'Minha Barbearia',
+    // mantidos para compatibilidade interna
+    'agenda-barbeiro': 'Agenda Barbeiro', 'financeiro-barbeiro': 'Financeiro Barbeiro'
+  };
+
+  function goPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name)?.classList.add('active');
+    document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+    document.getElementById('topbar-title').textContent = PAGE_TITLES[name] || name;
+
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'agenda') { prepFiltroAgenda(); renderAgenda(); }
+    if (name === 'agenda-barbeiro') { renderAgendaBarbeiroPrepare(); renderAgendaBarbeiro(); }
+    if (name === 'agendamento') renderPagAgendamento();
+    if (name === 'clientes') renderClientes();
+    if (name === 'barbeiros') renderBarbeiros();
+    if (name === 'servicos') renderServicos();
+    if (name === 'produtos') renderProdutos();
+    if (name === 'historico') renderHistorico();
+    if (name === 'sugestoes') renderSugestoes();
+    if (name === 'financeiro') { prepFinanceiro(); renderFinanceiro(); }
+    if (name === 'financeiro-barbeiro') { renderFinanceiroBarbeiroPrepare(); renderFinanceiroBarbeiro(); }
+    if (name === 'analise-grafica') { prepAnaliseGrafica(); renderAnaliseGrafica(); }
+    if (name === 'horarios-semana') renderHorariosSemana();
+    if (name === 'mensagens') {
+      // Sempre busca agendamentos de hoje para garantir lista atualizada
+      const hoje = new Date().toISOString().slice(0, 10);
+      api('GET', `/api/agendamentos?data_ini=${hoje}&data_fim=${hoje}`)
+        .then(ags => {
+          // Mescla com STATE.agendamentos sem duplicar
+          const outros = (STATE.agendamentos || []).filter(a => a.data_hora?.slice(0, 10) !== hoje);
+          STATE.agendamentos = outros.concat(ags);
+          renderMensagensBarbearia();
+        })
+        .catch(() => renderMensagensBarbearia());
+    }
+    if (name === 'config') renderConfig();
+    closeSidebar();
+  }
+
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.addEventListener('click', () => goPage(el.dataset.page))
+  );
+
+  // ═══════════════════════════════════════════════════
+  //  MODAIS
+  // ═══════════════════════════════════════════════════
+  function openModal(id) {
+    document.getElementById(id)?.classList.add('open');
+    if (id === 'modal-agendamento') prepModalAg();
+  }
+  function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(m =>
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); })
+  );
+
+  // ═══════════════════════════════════════════════════
+  //  DASHBOARD
+  // ═══════════════════════════════════════════════════
+  async function renderDashboard() {
+    const d = await api('GET', '/api/dashboard');
+
+    document.getElementById('stat-fat').textContent = fmt(d.faturamento_hoje);
+    document.getElementById('stat-fat-sub').textContent = d.atendimentos_concluidos + ' concluídos';
+    document.getElementById('stat-agend').textContent = d.agendados_hoje;
+    document.getElementById('stat-cli').textContent = d.total_clientes;
+
+    if (d.proximo) {
+      document.getElementById('stat-prox').textContent = hora(d.proximo.data_hora);
+      document.getElementById('stat-prox-nome').textContent = d.proximo.cliente_nome;
+    }
+
+    const tbody = document.getElementById('dash-ags');
+    tbody.innerHTML = '';
+    d.agendamentos_hoje.slice(0, 8).forEach(a => {
+      const st = badgeStatus(a.status);
+      tbody.innerHTML += `<tr>
+      <td><strong>${hora(a.data_hora)}</strong></td>
+      <td>${a.cliente_nome}</td><td>${a.servico_nome}</td>
+      <td>${a.barbeiro_nome}</td><td>${st}</td>
+    </tr>`;
+    });
+    if (!tbody.innerHTML)
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Sem agendamentos hoje</td></tr>';
+
+    const resumo = document.getElementById('dash-resumo');
+    resumo.innerHTML = '';
+    d.agendamentos_hoje.slice(0, 6).forEach(a => {
+      resumo.innerHTML += `<div class="mini-agenda-item">
+      <div class="mini-time">${hora(a.data_hora)}</div>
+      <div class="mini-info">
+        <div class="name">${a.cliente_nome}</div>
+        <div class="detail">${a.servico_nome} · ${a.barbeiro_nome}</div>
+      </div>
+    </div>`;
+    });
+    if (!resumo.innerHTML)
+      resumo.innerHTML = '<p style="font-size:13px;color:var(--text3);text-align:center;padding:16px">Sem atendimentos hoje</p>';
+  }
+
+  function badgeStatus(s) {
+    if (s === 'concluido') return '<span class="badge green">✓ Concluído</span>';
+    if (s === 'cancelado') return '<span class="badge red">✕ Cancelado</span>';
+    if (s === 'confirmado') return '<span class="badge blue">✓ Confirmado</span>';
+    return '<span class="badge gold">⏳ Pendente</span>';
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  AGENDA SEMANAL
+  // ═══════════════════════════════════════════════════
+  let agOffset = 0;
+  const DIAS_PT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const HORAS_AG = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+
+  function getWeek(offset = 0) {
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const dow = now.getDay();
+    const mon = new Date(now); mon.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1) + offset * 7);
+    return Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
+  }
+
+  function prepFiltroAgenda() {
+    const sel = document.getElementById('agenda-filtro-barb');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Todos os barbeiros</option>';
+    STATE.barbeiros.forEach(b => sel.innerHTML += `<option value="${b.id}"${b.id == cur ? ' selected' : ''}>${b.nome}</option>`);
+  }
+
+  // ─── GOOGLE CALENDAR STYLE ───────────────────────
+  const GCAL_HORA_INI = 7;   // 07:00
+  const GCAL_HORA_FIM = 21;  // 21:00
+  const GCAL_PX_HORA = 60;  // px por hora
+  const GCAL_PX_MIN = GCAL_PX_HORA / 60;
+  const COL_TIME_W = 52;  // px da coluna de horas
+
+  function minFromMidnight(dh) {
+    // "2026-06-04 09:30" ou "2026-06-04 09:30:00"
+    const parts = dh.slice(11, 16).split(':');
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+  }
+
+  async function renderAgenda() {
+    const days = getWeek(agOffset);
+    const ini = days[0].toISOString().slice(0, 10);
+    const fim = days[6].toISOString().slice(0, 10);
+    let ags = await api('GET', `/api/agendamentos?data_ini=${ini}&data_fim=${fim}`);
+    STATE.agendamentos = ags;
+
+    const filtroBarb = document.getElementById('agenda-filtro-barb')?.value;
+    if (filtroBarb) ags = ags.filter(a => a.barbeiro_id == filtroBarb);
+
+    const t = today();
+    document.getElementById('agenda-label').textContent = fmtD(ini) + ' — ' + fmtD(fim);
+
+    const totalH = GCAL_HORA_FIM - GCAL_HORA_INI;
+    const totalPx = totalH * GCAL_PX_HORA;
+    const numDias = 7;
+
+    // ── HEADER ──────────────────────────────────────
+    const hdr = document.getElementById('gcal-header');
+    hdr.style.gridTemplateColumns = `${COL_TIME_W}px repeat(7,1fr)`;
+    hdr.innerHTML = `<div style="border-right:1px solid var(--border)"></div>`;
+    days.forEach((d, i) => {
+      const ds = d.toISOString().slice(0, 10);
+      const cnt = ags.filter(a => a.data_hora.slice(0, 10) === ds).length;
+      const isT = ds === t;
+      hdr.innerHTML += `
+        <div style="text-align:center;padding:10px 4px;border-right:1px solid var(--border);${isT ? 'background:var(--gold-dim)' : ''}">
+          <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">${DIAS_PT[i]}</div>
+          <div style="font-size:${isT ? '20' : '18'}px;font-weight:700;color:${isT ? 'var(--gold)' : 'var(--text2)'};margin:2px 0">${d.getDate()}</div>
+          ${cnt > 0 ? `<div style="font-size:10px;background:${isT ? 'var(--gold)' : 'var(--border2)'};color:${isT ? '#111' : 'var(--text3)'};padding:1px 6px;border-radius:99px;display:inline-block">${cnt} ag.</div>` : '<div style="height:16px"></div>'}
+        </div>`;
+    });
+
+    // ── CORPO ────────────────────────────────────────
+    const body = document.getElementById('gcal-body');
+    body.style.display = 'grid';
+    body.style.gridTemplateColumns = `${COL_TIME_W}px repeat(7,1fr)`;
+    body.style.height = totalPx + 'px';
+    body.style.position = 'relative';
+    body.innerHTML = '';
+
+    // Coluna de horas
+    const timeCol = document.createElement('div');
+    timeCol.style.cssText = `position:relative;border-right:1px solid var(--border);`;
+    for (let h = GCAL_HORA_INI; h < GCAL_HORA_FIM; h++) {
+      const label = document.createElement('div');
+      label.style.cssText = `position:absolute;top:${(h - GCAL_HORA_INI) * GCAL_PX_HORA - 8}px;right:6px;font-size:10px;color:var(--text3);user-select:none`;
+      label.textContent = h.toString().padStart(2, '0') + ':00';
+      timeCol.appendChild(label);
+    }
+    body.appendChild(timeCol);
+
+    // 7 colunas de dias
+    days.forEach((d, di) => {
+      const ds = d.toISOString().slice(0, 10);
+      const isT = ds === t;
+      const col = document.createElement('div');
+      col.style.cssText = `position:relative;border-right:1px solid var(--border);${isT ? 'background:rgba(201,168,76,.03)' : ''}`;
+
+      // Linhas de hora
+      for (let h = GCAL_HORA_INI; h < GCAL_HORA_FIM; h++) {
+        const line = document.createElement('div');
+        line.style.cssText = `position:absolute;top:${(h - GCAL_HORA_INI) * GCAL_PX_HORA}px;left:0;right:0;height:1px;background:var(--border);pointer-events:none`;
+        col.appendChild(line);
+        // Linha de 30min
+        const half = document.createElement('div');
+        half.style.cssText = `position:absolute;top:${(h - GCAL_HORA_INI) * GCAL_PX_HORA + GCAL_PX_HORA / 2}px;left:0;right:0;height:1px;background:rgba(255,255,255,.03);pointer-events:none`;
+        col.appendChild(half);
+      }
+
+      // Área clicável de fundo para novo agendamento
+      const bg = document.createElement('div');
+      bg.style.cssText = 'position:absolute;inset:0;cursor:cell;z-index:0';
+      bg.addEventListener('click', e => {
+        if (e.target !== bg) return;
+        const rect = bg.getBoundingClientRect();
+        const relY = e.clientY - rect.top;
+        const minOffset = Math.round(relY / GCAL_PX_MIN / 15) * 15;
+        const totalMin = GCAL_HORA_INI * 60 + minOffset;
+        const hh = Math.floor(totalMin / 60).toString().padStart(2, '0');
+        const mm = (totalMin % 60).toString().padStart(2, '0');
+        openModal('modal-agendamento');
+        document.getElementById('m-data').value = ds;
+        setTimeout(() => {
+          const horEl = document.getElementById('m-horario');
+          if (horEl) {
+            const target = `${ds} ${hh}:${mm}`;
+            const opt = [...horEl.options].find(o => o.value === target || o.value.startsWith(`${ds} ${hh}:${mm}`));
+            if (opt) horEl.value = opt.value;
+          }
+        }, 400);
+      });
+      col.appendChild(bg);
+
+      // Eventos do dia
+      const agsDay = ags.filter(a => a.data_hora.slice(0, 10) === ds);
+      agsDay.forEach(ev => {
+        const minIni = minFromMidnight(ev.data_hora);
+        const dur = ev.duracao_min || 30;
+        const top = (minIni - GCAL_HORA_INI * 60) * GCAL_PX_MIN;
+        const height = Math.max(dur * GCAL_PX_MIN, 22);
+        if (top < 0 || top > totalPx) return;
+
+        const cls = ev.status === 'concluido' ? 'green' : ev.status === 'cancelado' ? 'red' : '';
+        const colors = {
+          '': ['rgba(201,168,76,.22)', 'var(--gold)', 'rgba(201,168,76,.8)'],
+          green: ['rgba(39,174,96,.18)', 'var(--green)', 'rgba(39,174,96,.7)'],
+          red: ['rgba(231,76,60,.15)', 'var(--red)', 'rgba(231,76,60,.6)']
+        }[cls];
+
+        const ev_el = document.createElement('div');
+        ev_el.style.cssText = `
+          position:absolute;left:2px;right:2px;top:${top}px;height:${height}px;
+          background:${colors[0]};border-left:3px solid ${colors[1]};border-radius:0 6px 6px 0;
+          padding:3px 6px;cursor:pointer;z-index:2;overflow:hidden;
+          transition:filter .15s,transform .15s;box-shadow:0 1px 4px rgba(0,0,0,.2)`;
+        ev_el.innerHTML = `
+          <div style="font-size:10px;color:${colors[2]};font-weight:700;font-family:'DM Mono',monospace">${hora(ev.data_hora)}</div>
+          <div style="font-size:11px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ev.cliente_nome}</div>
+          ${height > 36 ? `<div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ev.servico_nome} · ${ev.barbeiro_nome}</div>` : ''}
+        `;
+        ev_el.addEventListener('mouseenter', () => ev_el.style.filter = 'brightness(1.15)');
+        ev_el.addEventListener('mouseleave', () => ev_el.style.filter = '');
+        ev_el.addEventListener('click', e => { e.stopPropagation(); abrirEdicaoAgendamento(ev.id); });
+        col.appendChild(ev_el);
+      });
+
+      body.appendChild(col);
+    });
+
+    // Linha do horário atual (se hoje estiver na semana)
+    if (days.some(d => d.toISOString().slice(0, 10) === t)) {
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const nowTop = (nowMin - GCAL_HORA_INI * 60) * GCAL_PX_MIN;
+      if (nowTop > 0 && nowTop < totalPx) {
+        const nowLine = document.createElement('div');
+        nowLine.style.cssText = `position:absolute;left:${COL_TIME_W}px;right:0;top:${nowTop}px;height:2px;background:var(--red);z-index:5;pointer-events:none`;
+        nowLine.innerHTML = `<div style="position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)"></div>`;
+        body.appendChild(nowLine);
+      }
+    }
+
+    // ── RESUMO ──────────────────────────────────────
+    const dataResumo = days.find(d => d.toISOString().slice(0, 10) === t) ? t : ini;
+    const agsHoje = ags.filter(a => a.data_hora.slice(0, 10) === dataResumo);
+    const resumoEl = document.getElementById('agenda-resumo-dia');
+    if (agsHoje.length > 0) {
+      resumoEl.innerHTML = `<div class="card">
+        <div class="card-header">📋 ${fmtD(dataResumo)} — ${agsHoje.length} agendamento(s)
+          <span style="font-size:12px;color:var(--text3);margin-left:auto">
+            Concluídos: <strong style="color:var(--green)">${agsHoje.filter(a => a.status === 'concluido').length}</strong> &nbsp;·&nbsp;
+            Receita: <strong style="color:var(--gold)">${fmt(agsHoje.filter(a => a.status === 'concluido').reduce((s, a) => s + a.valor, 0))}</strong>
+          </span>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Serviço</th><th>Barbeiro</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+        ${agsHoje.sort((a, b) => a.data_hora > b.data_hora ? 1 : -1).map(a => `<tr>
+          <td><strong>${hora(a.data_hora)}</strong></td>
+          <td>${a.cliente_nome}</td><td>${a.servico_nome}</td><td>${a.barbeiro_nome}</td>
+          <td style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(a.valor)}</td>
+          <td>${badgeStatus(a.status)}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm" onclick="abrirEdicaoAgendamento(${a.id})">✏</button>
+            <button class="btn-sm" style="background:rgba(39,174,96,.15);color:var(--green)" onclick="concluirAgendamento(${a.id})">✅</button>
+            <button class="btn-sm" style="background:rgba(52,152,219,.1);color:#3498db" onclick="postergarAgendamento(${a.id})">⏰</button>
+          </td>
+        </tr>`).join('')}
+        </tbody></table></div></div>`;
+    } else {
+      resumoEl.innerHTML = '';
+    }
+  }
+
+  document.getElementById('btn-ant').addEventListener('click', () => { agOffset--; renderAgenda(); });
+  document.getElementById('btn-prox').addEventListener('click', () => { agOffset++; renderAgenda(); });
+  document.getElementById('btn-hoje').addEventListener('click', () => { agOffset = 0; renderAgenda(); });
+
+  async function showDetalhe(id) {
+    const a = STATE.agendamentos.find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('detalhe-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Cliente</div>
+          <div style="font-size:15px;font-weight:500">${a.cliente_nome}</div></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Barbeiro</div>
+          <div style="font-size:15px;font-weight:500">${a.barbeiro_nome}</div></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Data / Hora</div>
+          <div>${fmtD(a.data_hora)} às ${hora(a.data_hora)}</div></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Serviço</div>
+          <div>${a.servico_nome}</div></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Valor</div>
+          <div style="font-size:20px;font-family:'Bebas Neue',sans-serif;color:var(--gold)">${fmt(a.valor)}</div></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Status</div>
+          ${badgeStatus(a.status)}</div>
+      </div>
+    </div>`;
+    document.getElementById('detalhe-footer').innerHTML = `
+    ${a.status === 'pendente' || a.status === 'confirmado' ? `
+      <button class="btn-sm" onclick="mudarStatus(${id},'concluido')">✓ Concluir</button>
+      <button class="btn-danger" onclick="mudarStatus(${id},'cancelado')">✕ Cancelar</button>` : ''}
+    <button class="btn-danger" onclick="deletarAg(${id})">🗑 Deletar</button>
+    <button class="btn-ghost" onclick="closeModal('modal-detalhe')">Fechar</button>`;
+    openModal('modal-detalhe');
+  }
+
+  async function mudarStatus(id, status) {
+    await api('PUT', `/api/agendamentos/${id}`, { status });
+    closeModal('modal-detalhe');
+    toast(status === 'concluido' ? 'Atendimento concluído!' : 'Agendamento cancelado.', status === 'concluido' ? 'ok' : 'err');
+    renderAgenda(); renderDashboard();
+  }
+
+  async function deletarAg(id) {
+    if (!confirm('Deletar agendamento?')) return;
+    await api('DELETE', `/api/agendamentos/${id}`);
+    closeModal('modal-detalhe');
+    toast('Agendamento deletado.', 'err');
+    renderAgenda(); renderDashboard();
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  MODAL AGENDAMENTO
+  // ═══════════════════════════════════════════════════
+  function prepModalAg() {
+    fillSel('m-cliente', STATE.clientes, 'id', 'nome', 'Selecione cliente...');
+    fillSel('m-barbeiro', STATE.barbeiros, 'id', 'nome', 'Selecione barbeiro...');
+    fillSelServicos('m-servico');
+    document.getElementById('m-data').value = today();
+    document.getElementById('m-horario').innerHTML = '<option value="">Selecione barbeiro e data</option>';
+
+    const atualizar = () => carregarHorarios(
+      document.getElementById('m-barbeiro').value,
+      document.getElementById('m-data').value,
+      'm-horario'
+    );
+    document.getElementById('m-barbeiro').onchange = atualizar;
+    document.getElementById('m-data').onchange = atualizar;
+  }
+
+  function fillSelServicos(selId) {
+    const el = document.getElementById(selId);
+    if (!el) return;
+    if (!STATE.servicos.length) {
+      el.innerHTML = '<option value="">⚠ Cadastre serviços primeiro</option>';
+      return;
+    }
+    el.innerHTML = '<option value="">Selecione o serviço...</option>';
+    STATE.servicos.forEach(s => {
+      el.innerHTML += `<option value="${s.id}">${s.nome} — ${fmt(s.preco)} (${s.duracao_min}min)</option>`;
+    });
+  }
+
+  async function carregarHorarios(barbeiro_id, data, selId) {
+    if (!barbeiro_id || !data) return;
+    const slots = await api('GET', `/api/horarios_disponiveis?barbeiro_id=${barbeiro_id}&data=${data}`);
+    const el = document.getElementById(selId);
+    el.innerHTML = '<option value="">Selecione o horário...</option>';
+    slots.forEach(s => el.innerHTML += `<option value="${data} ${s}">${s}</option>`);
+    if (!slots.length) el.innerHTML = '<option value="">Nenhum horário disponível</option>';
+  }
+
+  async function salvarAgendamentoModal() {
+    const obj = {
+      cliente_id: parseInt(document.getElementById('m-cliente').value),
+      barbeiro_id: parseInt(document.getElementById('m-barbeiro').value),
+      servico_id: parseInt(document.getElementById('m-servico').value),
+      data_hora: document.getElementById('m-horario').value,
+    };
+    if (!obj.cliente_id || !obj.barbeiro_id || !obj.servico_id || !obj.data_hora) {
+      toast('Preencha todos os campos!', 'err'); return;
+    }
+    try {
+      await api('POST', '/api/agendamentos', obj);
+      closeModal('modal-agendamento');
+      toast('Agendamento criado!', 'ok');
+      renderDashboard(); renderAgenda();
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  PÁGINA NOVO AGENDAMENTO
+  // ═══════════════════════════════════════════════════
+  function renderPagAgendamento() {
+    fillSel('pag-cliente', STATE.clientes, 'id', 'nome', 'Selecione cliente...');
+    fillSel('pag-barbeiro', STATE.barbeiros, 'id', 'nome', 'Selecione barbeiro...');
+    fillSelServicos('pag-servico');
+    document.getElementById('pag-data').value = today();
+    document.getElementById('pag-horario').innerHTML = '<option>Selecione barbeiro e data</option>';
+
+    const atualizar = () => carregarHorarios(
+      document.getElementById('pag-barbeiro').value,
+      document.getElementById('pag-data').value,
+      'pag-horario'
+    );
+    document.getElementById('pag-barbeiro').onchange = atualizar;
+    document.getElementById('pag-data').onchange = atualizar;
+  }
+
+  async function salvarAgendamentoPag() {
+    const obj = {
+      cliente_id: parseInt(document.getElementById('pag-cliente').value),
+      barbeiro_id: parseInt(document.getElementById('pag-barbeiro').value),
+      servico_id: parseInt(document.getElementById('pag-servico').value),
+      data_hora: document.getElementById('pag-horario').value,
+    };
+    if (!obj.cliente_id || !obj.barbeiro_id || !obj.servico_id || !obj.data_hora) {
+      toast('Preencha todos os campos!', 'err'); return;
+    }
+    try {
+      await api('POST', '/api/agendamentos', obj);
+      toast('Agendamento confirmado!', 'ok');
+      goPage('agenda');
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  CLIENTES
+  // ═══════════════════════════════════════════════════
+  let _clientes_all = [];
+  async function renderClientes() {
+    const ags = await api('GET', '/api/agendamentos');
+    _clientes_all = STATE.clientes.map(c => {
+      const ca = ags.filter(a => a.cliente_id === c.id && a.status === 'concluido');
+      const total = ca.reduce((s, a) => s + a.valor, 0);
+      const ultimo = ca.sort((a, b) => b.data_hora > a.data_hora ? 1 : -1)[0];
+      return { ...c, visitas: ca.length, total_gasto: total, ultimo: ultimo?.data_hora || null };
+    });
+    document.getElementById('sub-clientes').textContent = _clientes_all.length + ' clientes';
+    filtrarClientes();
+  }
+
+  function filtrarClientes() {
+    const busca = document.getElementById('busca-cliente').value.toLowerCase();
+    const lista = busca
+      ? _clientes_all.filter(c => c.nome.toLowerCase().includes(busca) || (c.telefone || '').includes(busca))
+      : _clientes_all;
+    const tbody = document.getElementById('tbl-clientes');
+    tbody.innerHTML = '';
+    if (!lista.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:24px">Nenhum cliente encontrado</td></tr>';
+      return;
+    }
+    lista.forEach(c => {
+      const badge = c.visitas > 10 ? 'gold' : c.visitas > 4 ? 'green' : 'gray';
+      tbody.innerHTML += `<tr>
+      <td><strong>${c.nome}</strong></td>
+      <td>${c.telefone || '—'}</td>
+      <td><span class="badge ${badge}">${c.visitas} visitas</span></td>
+      <td style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(c.total_gasto)}</td>
+    </tr>`;
+    });
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  BARBEIROS
+  // ═══════════════════════════════════════════════════
+  async function renderBarbeiros() {
+    const ags = await api('GET', '/api/agendamentos');
+    const grid = document.getElementById('barbeiros-grid');
+    grid.innerHTML = '';
+    if (!STATE.barbeiros.length) {
+      grid.innerHTML = '<p style="color:var(--text3)">Nenhum barbeiro cadastrado.</p>'; return;
+    }
+    STATE.barbeiros.forEach(b => {
+      const ba = ags.filter(a => a.barbeiro_id === b.id && a.status === 'concluido');
+      const fat = ba.reduce((s, a) => s + a.valor, 0);
+      grid.innerHTML += `<div class="barbeiro-card">
+      <div class="barb-avatar">${ini(b.nome)}</div>
+      <div class="barb-nome">${b.nome}</div>
+      <div class="barb-esp">${b.foto || '—'}</div>
+      <div class="barb-stats">
+        <span><strong>${ba.length}</strong>cortes</span>
+        <span><strong>${fmt(fat)}</strong>receita</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button class="btn-sm" onclick="editarBarbeiro(${b.id})">Editar</button>
+        <button class="btn-danger" onclick="deletarBarbeiro(${b.id})">✕</button>
+      </div>
+    </div>`;
+    });
+  }
+
+  function editarBarbeiro(id) {
+    const b = STATE.barbeiros.find(x => x.id === id);
+    document.getElementById('barb-edit-id').value = id;
+    document.getElementById('barb-nome').value = b.nome;
+    document.getElementById('barb-esp').value = b.foto || '';
+    document.getElementById('modal-barb-title').textContent = 'Editar Barbeiro';
+    openModal('modal-barbeiro');
+  }
+
+  async function salvarBarbeiro() {
+    const id = document.getElementById('barb-edit-id').value;
+    const obj = { nome: document.getElementById('barb-nome').value, especialidade: document.getElementById('barb-esp').value };
+    if (!obj.nome) { toast('Informe o nome!', 'err'); return; }
+    try {
+      if (id) await api('PUT', `/api/barbeiros/${id}`, obj);
+      else await api('POST', '/api/barbeiros', obj);
+      closeModal('modal-barbeiro');
+      document.getElementById('barb-edit-id').value = '';
+      document.getElementById('modal-barb-title').textContent = 'Novo Barbeiro';
+      toast(id ? 'Barbeiro atualizado!' : 'Barbeiro cadastrado!', 'ok');
+      STATE.barbeiros = await api('GET', '/api/barbeiros');
+      renderBarbeiros();
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  async function deletarBarbeiro(id) {
+    if (!confirm('Remover barbeiro?')) return;
+    await api('DELETE', `/api/barbeiros/${id}`);
+    toast('Barbeiro removido.', 'err');
+    STATE.barbeiros = await api('GET', '/api/barbeiros');
+    renderBarbeiros();
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  SERVIÇOS
+  // ═══════════════════════════════════════════════════
+  function renderServicos() {
+    const lista = document.getElementById('servicos-lista');
+    lista.innerHTML = '';
+    if (!STATE.servicos.length) {
+      lista.innerHTML = '<p style="color:var(--text3);text-align:center;padding:32px">Nenhum serviço cadastrado.<br>Clique em "+ Novo Serviço" para começar.</p>';
+      return;
+    }
+    STATE.servicos.forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'servico-card';
+      card.id = `servico-${s.id}`;
+      card.innerHTML = `
+        <div class="servico-info">
+          <div class="servico-nome" data-field="nome">${s.nome}</div>
+          <div class="servico-dur" data-field="duracao">⏱ ${s.duracao_min} min</div>
+        </div>
+        <div class="servico-preco" data-field="preco">${fmt(s.preco)}</div>
+        <button class="btn-sm" onclick="iniciarEdicaoServico(${s.id})" title="Editar">✏</button>
+        <button class="btn-danger" onclick="deletarServico(${s.id})" title="Deletar">✕</button>
+      `;
+      lista.appendChild(card);
+    });
+  }
+
+  function iniciarEdicaoServico(id) {
+    const s = STATE.servicos.find(x => x.id === id);
+    const card = document.getElementById(`servico-${id}`);
+    card.classList.add('editing');
+    card.innerHTML = `
+      <div class="servico-edit-row">
+        <div class="servico-edit-field">
+          <label>Nome</label>
+          <input type="text" class="servico-edit-nome" value="${s.nome}" />
+        </div>
+        <div class="servico-edit-field">
+          <label>Preço</label>
+          <input type="number" class="servico-edit-preco" value="${s.preco}" step="0.01" />
+        </div>
+        <div class="servico-edit-field">
+          <label>Duração (min)</label>
+          <input type="number" class="servico-edit-duracao" value="${s.duracao_min}" min="1" />
+        </div>
+        <div class="servico-actions">
+          <button class="btn-edit-save" onclick="salvarEdicaoServico(${id})">✓ Salvar</button>
+          <button class="btn-edit-cancel" onclick="cancelarEdicaoServico(${id})">✕ Cancelar</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function salvarEdicaoServico(id) {
+    const card = document.getElementById(`servico-${id}`);
+    const nome = card.querySelector('.servico-edit-nome').value.trim();
+    const preco = parseFloat(card.querySelector('.servico-edit-preco').value) || 0;
+    const duracao = parseInt(card.querySelector('.servico-edit-duracao').value) || 30;
+
+    if (!nome) { toast('Nome é obrigatório!', 'err'); return; }
+    if (preco <= 0) { toast('Preço deve ser maior que zero!', 'err'); return; }
+
+    try {
+      await api('PUT', `/api/servicos/${id}`, {
+        nome: nome,
+        preco: preco,
+        duracao_min: duracao
+      });
+      toast('Serviço atualizado com sucesso!', 'ok');
+      STATE.servicos = await api('GET', '/api/servicos');
+      renderServicos();
+    } catch (e) {
+      toast(e.message, 'err');
+    }
+  }
+
+  function cancelarEdicaoServico(id) {
+    STATE.servicos = STATE.servicos; // trigger re-render
+    renderServicos();
+  }
+
+  async function salvarServico() {
+    const id = document.getElementById('sv-edit-id').value;
+    const obj = {
+      nome: document.getElementById('sv-nome').value,
+      duracao_min: parseInt(document.getElementById('sv-dur').value) || 30,
+      preco: parseFloat(document.getElementById('sv-preco').value) || 0,
+    };
+    if (!obj.nome || !obj.preco) { toast('Nome e preço são obrigatórios!', 'err'); return; }
+    try {
+      if (id) await api('PUT', `/api/servicos/${id}`, obj);
+      else await api('POST', '/api/servicos', obj);
+      closeModal('modal-servico');
+      document.getElementById('sv-edit-id').value = '';
+      document.getElementById('modal-sv-title').textContent = 'Novo Serviço';
+      toast(id ? 'Serviço atualizado!' : 'Serviço cadastrado!', 'ok');
+      STATE.servicos = await api('GET', '/api/servicos');
+      renderServicos();
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  async function deletarServico(id) {
+    if (!confirm('Remover serviço? Os agendamentos existentes não serão afetados.')) return;
+    await api('DELETE', `/api/servicos/${id}`);
+    toast('Serviço removido.', 'err');
+    STATE.servicos = await api('GET', '/api/servicos');
+    renderServicos();
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  PRODUTOS
+  // ═══════════════════════════════════════════════════
+  function renderProdutos() {
+    const grid = document.getElementById('produtos-grid');
+    grid.innerHTML = '';
+    STATE.produtos.forEach(p => {
+      grid.innerHTML += `<div class="produto-card">
+      <div class="produto-icon">🧴</div>
+      <div class="produto-nome">${p.nome}</div>
+      <div class="produto-preco">${fmt(p.preco)}</div>
+      <div class="produto-estoque">Estoque: <strong>${p.estoque}</strong> unid.</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-sm" onclick="editarProduto(${p.id})">Editar</button>
+        <button class="btn-danger" onclick="deletarProduto(${p.id})">✕</button>
+      </div>
+    </div>`;
+    });
+    if (!STATE.produtos.length)
+      grid.innerHTML = '<p style="color:var(--text3)">Nenhum produto cadastrado.</p>';
+
+    fillSel('venda-produto', STATE.produtos, 'id', 'nome', 'Selecione produto...');
+    fillSel('venda-cliente', STATE.clientes, 'id', 'nome', '— avulso —');
+
+    // Tabs
+    document.querySelectorAll('#tabs-produtos .tab').forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll('#tabs-produtos .tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('tab-estoque').style.display = t.dataset.tab === 'estoque' ? '' : 'none';
+        document.getElementById('tab-venda').style.display = t.dataset.tab === 'venda' ? '' : 'none';
+        if (t.dataset.tab === 'venda') renderVendas();
+      };
+    });
+  }
+
+  function editarProduto(id) {
+    const p = STATE.produtos.find(x => x.id === id);
+    document.getElementById('prod-edit-id').value = id;
+    document.getElementById('prod-nome').value = p.nome;
+    document.getElementById('prod-preco').value = p.preco;
+    document.getElementById('prod-estoque').value = p.estoque;
+    document.getElementById('modal-prod-title').textContent = 'Editar Produto';
+    openModal('modal-produto');
+  }
+
+  async function salvarProduto() {
+    const id = document.getElementById('prod-edit-id').value;
+    const obj = {
+      nome: document.getElementById('prod-nome').value,
+      preco: parseFloat(document.getElementById('prod-preco').value) || 0,
+      estoque: parseInt(document.getElementById('prod-estoque').value) || 0,
+    };
+    if (!obj.nome || !obj.preco) { toast('Nome e preço são obrigatórios!', 'err'); return; }
+    try {
+      if (id) await api('PUT', `/api/produtos/${id}`, obj);
+      else await api('POST', '/api/produtos', obj);
+      closeModal('modal-produto');
+      document.getElementById('prod-edit-id').value = '';
+      document.getElementById('modal-prod-title').textContent = 'Novo Produto';
+      toast(id ? 'Produto atualizado!' : 'Produto cadastrado!', 'ok');
+      STATE.produtos = await api('GET', '/api/produtos');
+      renderProdutos();
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  async function deletarProduto(id) {
+    if (!confirm('Remover produto?')) return;
+    await api('DELETE', `/api/produtos/${id}`);
+    toast('Produto removido.', 'err');
+    STATE.produtos = await api('GET', '/api/produtos');
+    renderProdutos();
+  }
+
+  async function registrarVenda() {
+    const obj = {
+      produto_id: parseInt(document.getElementById('venda-produto').value),
+      cliente_id: parseInt(document.getElementById('venda-cliente').value) || null,
+      quantidade: parseInt(document.getElementById('venda-qtd').value) || 1,
+    };
+    if (!obj.produto_id) { toast('Selecione um produto!', 'err'); return; }
+    try {
+      const r = await api('POST', '/api/vendas', obj);
+      toast(`Venda registrada! Total: ${fmt(r.total)}`, 'ok');
+      STATE.produtos = await api('GET', '/api/produtos');
+      renderVendas(); renderProdutos();
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  async function renderVendas() {
+    const vendas = await api('GET', '/api/vendas');
+    const tbody = document.getElementById('tbl-vendas');
+    tbody.innerHTML = '';
+    if (!vendas.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:16px">Sem vendas registradas</td></tr>';
+      return;
+    }
+    vendas.forEach(v => {
+      tbody.innerHTML += `<tr>
+      <td><strong>${v.produto_nome}</strong></td>
+      <td>${v.quantidade}</td>
+      <td style="color:var(--gold)">${fmt(v.preco_unitario * v.quantidade)}</td>
+      <td>${fmtD(v.data)}</td>
+      <td>${v.cliente_nome || 'Avulso'}</td>
+    </tr>`;
+    });
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  HISTÓRICO
+  // ═══════════════════════════════════════════════════
+  let _hist_all = [];
+  async function renderHistorico() {
+    const ags = await api('GET', '/api/agendamentos');
+    _hist_all = ags.filter(a => a.status === 'concluido').sort((a, b) => b.data_hora > a.data_hora ? 1 : -1);
+
+    // Preenche filtro de barbeiro
+    const sel = document.getElementById('filtro-barb-hist');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Todos os barbeiros</option>';
+    STATE.barbeiros.forEach(b => sel.innerHTML += `<option value="${b.id}"${b.id == cur ? ' selected' : ''}>${b.nome}</option>`);
+
+    filtrarHistorico();
+  }
+
+  function filtrarHistorico() {
+    const busca = document.getElementById('busca-hist').value.toLowerCase();
+    const barb = document.getElementById('filtro-barb-hist').value;
+    let lista = _hist_all;
+    if (busca) lista = lista.filter(a =>
+      a.cliente_nome.toLowerCase().includes(busca) || a.servico_nome.toLowerCase().includes(busca)
+    );
+    if (barb) lista = lista.filter(a => a.barbeiro_id == barb);
+
+    const cont = document.getElementById('historico-list');
+    cont.innerHTML = '';
+    if (!lista.length) { cont.innerHTML = '<p style="text-align:center;color:var(--text3);padding:28px">Nenhum atendimento encontrado</p>'; return; }
+    lista.slice(0, 40).forEach(a => {
+      cont.innerHTML += `<div class="historico-item">
+      <div class="historico-avatar">${ini(a.cliente_nome)}</div>
+      <div class="historico-info">
+        <div class="historico-name">${a.cliente_nome}</div>
+        <div class="historico-detail">${a.servico_nome} · ${a.barbeiro_nome}</div>
+      </div>
+      <div class="historico-right">
+        <div class="historico-valor">${fmt(a.valor)}</div>
+        <div class="historico-data">${fmtD(a.data_hora)} ${hora(a.data_hora)}</div>
+      </div>
+    </div>`;
+    });
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  SUGESTÃO IA
+  // ═══════════════════════════════════════════════════
+  const IA_DB = {
+    oval: {
+      cortes: ['Undercut', 'Pompadour', 'Crop Fade', 'Texturizado', 'Quiff'],
+      analise: 'O rosto oval é ideal para qualquer tipo de corte. Você tem simetria facial equilibrada, permitindo desde o clássico <strong>Pompadour</strong> até modernos como o <strong>Crop Fade</strong>. Recomendamos o <strong>Undercut com textura</strong> para aparência atual e versátil.',
+      dica: 'Evite franja muito pesada que pode encurtar visualmente o rosto.'
+    },
+    redondo: {
+      cortes: ['Fade Alto', 'Mohawk', 'Pompadour', 'Quiff', 'Fohawk'],
+      analise: 'Para rostos redondos o objetivo é criar ilusão de comprimento. O <strong>Fade Alto com volume no topo</strong> é ideal, pois alonga visualmente. O <strong>Pompadour</strong> e o <strong>Quiff</strong> também funcionam muito bem.',
+      dica: 'Evite cortes curtos uniformes que realçam a redondeza.'
+    },
+    quadrado: {
+      cortes: ['Crop', 'Side Part', 'Ivy League', 'Soft Fade', 'Textured Fringe'],
+      analise: 'Rostos quadrados têm mandíbula forte — ideal é suavizar os ângulos. O <strong>Crop com franja texturizada</strong> é perfeito, assim como o <strong>Side Part</strong> clássico.',
+      dica: 'Um fade suave nas laterais harmoniza o rosto quadrado perfeitamente.'
+    },
+    longo: {
+      cortes: ['Quiff Lateral', 'Undercut com Volume', 'Crop com Franja', 'Medium Length', 'Side Part'],
+      analise: 'Para rostos longos o objetivo é adicionar largura. O <strong>Quiff Lateral</strong> é excelente, mantendo mais volume nas laterais com o <strong>Undercut suave</strong>.',
+      dica: 'Barba cheia pode equilibrar bem o rosto longo, criando harmonia visual.'
+    },
+    triangular: {
+      cortes: ['Side Part', 'Soft Taper', 'Ivy League', 'Textured Top', 'Classic Cut'],
+      analise: 'Rostos triangulares têm testa mais larga e queixo mais fino. O <strong>Side Part</strong> com volume mínimo equilibra bem. O <strong>Soft Taper</strong> é outra excelente opção.',
+      dica: 'Evite fade muito alto que acentua a largura superior.'
+    },
+    diamante: {
+      cortes: ['Side Swept', 'Textured Pompadour', 'Undercut', 'Soft Quiff', 'Classic Taper'],
+      analise: 'O rosto diamante tem maçãs do rosto como ponto mais largo. O <strong>Textured Pompadour</strong> adiciona volume discreto no topo enquanto o <strong>Side Swept</strong> cria largura na testa harmoniosamente.',
+      dica: 'Barba levemente trabalhada pode arredondar o queixo e criar ótimo equilíbrio.'
+    },
+  };
+
+  const CATALOGO = [
+    { nome: 'Undercut', emoji: '✂', tags: ['moderno', 'versátil'] },
+    { nome: 'Fade Alto', emoji: '⬆', tags: ['tendência', 'urbano'] },
+    { nome: 'Pompadour', emoji: '💈', tags: ['clássico', 'elegante'] },
+    { nome: 'Crop Fade', emoji: '🔪', tags: ['atual', 'limpo'] },
+    { nome: 'Side Part', emoji: '📐', tags: ['formal', 'executivo'] },
+    { nome: 'Quiff', emoji: '🌊', tags: ['retro', 'estilo'] },
+    { nome: 'Texturizado', emoji: '🌀', tags: ['natural', 'casual'] },
+    { nome: 'Ivy League', emoji: '🎓', tags: ['clássico', 'limpo'] },
+    { nome: 'Taper Clássico', emoji: '💈', tags: ['atemporal', 'limpo'] },
+    { nome: 'Mohawk Soft', emoji: '⚡', tags: ['ousado', 'urbano'] },
+  ];
+
+  function renderSugestoes() {
+    const grid = document.getElementById('cortes-catalogo');
+    grid.innerHTML = '';
+    CATALOGO.forEach(c => {
+      grid.innerHTML += `<div class="corte-card" onclick="this.classList.toggle('selected')">
+      <div class="corte-img">${c.emoji}</div>
+      <div class="corte-nome">${c.nome}</div>
+      <div class="corte-tags">${c.tags.map(t => `<span class="corte-tag">${t}</span>`).join('')}</div>
+    </div>`;
+    });
+  }
+
+  function gerarSugestaoIA() {
+    const rosto = document.getElementById('ia-rosto').value;
+    const cabelo = document.getElementById('ia-cabelo').value;
+    const estilo = document.getElementById('ia-estilo').value;
+    const s = IA_DB[rosto];
+    document.getElementById('ia-resultado').innerHTML = `<div class="ia-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div class="ia-badge">✨ Análise IA</div>
+      <span style="font-size:12px;color:var(--text3)">Rosto ${rosto} · Cabelo ${cabelo} · Estilo ${estilo}</span>
+    </div>
+    <p>${s.analise}</p>
+    <p style="margin-top:10px;color:var(--text3)"><strong>Dica:</strong> ${s.dica}</p>
+    <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">
+      ${s.cortes.map(c => `<span class="badge gold">✂ ${c}</span>`).join('')}
+    </div>
+  </div>`;
+  }
+
+  function sugerirCorte(rosto) {
+    const s = IA_DB[rosto];
+    const el = document.getElementById('ia-inline');
+    el.style.display = 'block';
+    el.innerHTML = `<div class="ia-card">
+    <div class="ia-badge" style="margin-bottom:10px">✨ Sugestão para rosto ${rosto}</div>
+    <p>${s.analise}</p>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+      ${s.cortes.map(c => `<span class="badge gold">✂ ${c}</span>`).join('')}
+    </div>
+    <p style="margin-top:8px;font-size:12px;color:var(--text3)">💡 ${s.dica}</p>
+  </div>`;
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  FINANCEIRO
+  // ═══════════════════════════════════════════════════
+  async function renderFinanceiro() {
+    const dias = parseInt(document.getElementById('fin-periodo').value) || 30;
+    const d = await api('GET', `/api/financeiro?dias=${dias}`);
+
+    document.getElementById('fin-total').textContent = fmt(d.total_geral);
+    document.getElementById('fin-cortes').textContent = d.qtd_cortes;
+    document.getElementById('fin-ticket').textContent = fmt(d.ticket_medio);
+    document.getElementById('fin-produtos').textContent = d.total_produtos > 0 ? fmt(d.total_produtos) : '0';
+
+    // Gráfico
+    const maxV = Math.max(...d.fat_diario.map(x => x.valor), 1);
+    const chart = document.getElementById('chart-fin');
+    const labels = document.getElementById('chart-labels');
+    chart.innerHTML = labels.innerHTML = '';
+    d.fat_diario.forEach(x => {
+      const pct = Math.round((x.valor / maxV) * 130);
+      chart.innerHTML += `<div class="chart-bar-item"><div class="chart-bar" style="height:${pct}px" data-value="${fmt(x.valor)}"></div></div>`;
+      const dt = x.data.slice(5).replace('-', '/');
+      labels.innerHTML += `<div style="flex:1;text-align:center;font-size:10px;color:var(--text3)">${dt}</div>`;
+    });
+
+    // Por barbeiro
+    const finBarb = document.getElementById('fin-barbeiros');
+    finBarb.innerHTML = '';
+    d.por_barbeiro.forEach(b => {
+      const pct = d.total_cortes > 0 ? Math.round(b.valor / d.total_cortes * 100) : 0;
+      finBarb.innerHTML += `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+        <span>${b.nome}</span><span style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(b.valor)}</span>
+      </div>
+      <div style="height:5px;background:var(--bg4);border-radius:3px">
+        <div style="height:5px;border-radius:3px;background:var(--gold);width:${pct}%"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:3px">${pct}% do total</div>
+    </div>`;
+    });
+
+    // Por serviço
+    const tbody = document.getElementById('fin-servicos');
+    tbody.innerHTML = '';
+    d.por_servico.sort((a, b) => b.total - a.total).forEach(s => {
+      const pct = d.total_cortes > 0 ? Math.round(s.total / d.total_cortes * 100) : 0;
+      tbody.innerHTML += `<tr>
+      <td><strong>${s.nome}</strong></td>
+      <td>${s.qtd}</td>
+      <td style="color:var(--gold)">${fmt(s.total)}</td>
+      <td><span class="badge gold">${pct}%</span></td>
+    </tr>`;
+    });
+    if (!tbody.innerHTML)
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:16px">Sem dados no período</td></tr>';
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  RELATÓRIOS
+  // ═══════════════════════════════════════════════════
+  async function gerarRelatorio(tipo) {
+    const out = document.getElementById('relatorio-output');
+    out.innerHTML = '<p style="color:var(--text3)">Gerando relatório...</p>';
+
+    const ags = await api('GET', '/api/agendamentos');
+    const concluidos = ags.filter(a => a.status === 'concluido');
+
+    if (tipo === 'faturamento') {
+      const fat = concluidos.reduce((s, a) => s + a.valor, 0);
+      const vendas = await api('GET', '/api/vendas');
+      const fatProd = vendas.reduce((s, v) => s + (v.preco_unitario * v.quantidade), 0);
+      out.innerHTML = `<div class="card"><div class="card-header">📊 Relatório de Faturamento</div>
+    <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px">
+      <div class="stat-card"><div class="stat-label">Serviços</div><div class="stat-value gold">${fmt(fat)}</div></div>
+      <div class="stat-card green"><div class="stat-label">Produtos</div><div class="stat-value">${fmt(fatProd)}</div></div>
+      <div class="stat-card blue"><div class="stat-label">Total Bruto</div><div class="stat-value">${fmt(fat + fatProd)}</div></div>
+      <div class="stat-card"><div class="stat-label">Atendimentos</div><div class="stat-value">${concluidos.length}</div></div>
+    </div></div>`;
+    }
+    else if (tipo === 'clientes') {
+      out.innerHTML = `<div class="card"><div class="card-header">👥 Clientes — ${STATE.clientes.length} cadastrados</div>
+    <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Visitas</th><th>Total Gasto</th><th>Perfil</th></tr></thead><tbody>
+    ${STATE.clientes.map(c => {
+        const ca = concluidos.filter(a => a.cliente_id === c.id);
+        const tf = ca.reduce((s, a) => s + a.valor, 0);
+        const b = ca.length > 10 ? '<span class="badge gold">VIP</span>' : ca.length > 4 ? '<span class="badge green">Frequente</span>' : '<span class="badge gray">Novo</span>';
+        return `<tr><td><strong>${c.nome}</strong></td><td>${ca.length}</td><td style="color:var(--gold)">${fmt(tf)}</td><td>${b}</td></tr>`;
+      }).join('')}
+    </tbody></table></div></div>`;
+    }
+    else if (tipo === 'produtos') {
+      const vendas = await api('GET', '/api/vendas');
+      out.innerHTML = `<div class="card"><div class="card-header">🧴 Produtos</div>
+    <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Estoque</th><th>Vendas</th><th>Receita</th></tr></thead><tbody>
+    ${STATE.produtos.map(p => {
+        const vp = vendas.filter(v => v.produto_nome === p.nome);
+        const qtd = vp.reduce((s, v) => s + v.quantidade, 0);
+        const rec = vp.reduce((s, v) => s + (v.preco_unitario * v.quantidade), 0);
+        const badgeColor = p.estoque < 5 ? 'red' : p.estoque < 10 ? 'gold' : 'green';
+        return `<tr><td><strong>${p.nome}</strong></td>
+        <td><span class="badge ${badgeColor}">${p.estoque} unid.</span></td>
+        <td>${qtd}</td><td style="color:var(--gold)">${fmt(rec)}</td></tr>`;
+      }).join('')}
+    </tbody></table></div></div>`;
+    }
+    else if (tipo === 'barbeiros') {
+      out.innerHTML = `<div class="card"><div class="card-header">✂ Barbeiros</div>
+    <div class="table-wrap"><table><thead><tr><th>Barbeiro</th><th>Atendimentos</th><th>Receita</th><th>Especialidade</th></tr></thead><tbody>
+    ${STATE.barbeiros.map(b => {
+        const ba = concluidos.filter(a => a.barbeiro_id === b.id);
+        const fat = ba.reduce((s, a) => s + a.valor, 0);
+        return `<tr><td><strong>${b.nome}</strong></td><td>${ba.length}</td>
+        <td style="color:var(--gold)">${fmt(fat)}</td><td>${b.foto || '—'}</td></tr>`;
+      }).join('')}
+    </tbody></table></div></div>`;
+    }
+    toast('Relatório gerado!', 'ok');
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  CONFIG BARBEARIA
+  // ═══════════════════════════════════════════════════
+  async function renderConfig() {
+    const b = await api('GET', '/api/barbearia');
+    document.getElementById('cfg-nome').value = b.nome || '';
+    document.getElementById('cfg-cnpj').value = b.cnpj || '';
+    document.getElementById('cfg-tel').value = b.telefone || '';
+    document.getElementById('cfg-end').value = b.endereco || '';
+    document.getElementById('cfg-open').value = b.abertura || '08:00';
+    document.getElementById('cfg-close').value = b.fechamento || '20:00';
+    document.getElementById('cfg-intv').value = b.intervalo_min || 60;
+  }
+
+  async function salvarConfig() {
+    const obj = {
+      nome: document.getElementById('cfg-nome').value,
+      cnpj: document.getElementById('cfg-cnpj').value,
+      telefone: document.getElementById('cfg-tel').value,
+      endereco: document.getElementById('cfg-end').value,
+      abertura: document.getElementById('cfg-open').value,
+      fechamento: document.getElementById('cfg-close').value,
+      intervalo_min: parseInt(document.getElementById('cfg-intv').value),
+    };
+    try {
+      await api('PUT', '/api/barbearia', obj);
+      toast('Configurações salvas!', 'ok');
+      document.getElementById('sb-nome').textContent = obj.nome;
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  AGENDA POR BARBEIRO
+  // ═══════════════════════════════════════════════════
+  async function renderAgendaBarbeiro() {
+    const barbeiro_id = parseInt(document.getElementById('barb-agenda-sel').value);
+    if (!barbeiro_id) {
+      document.getElementById('barb-agenda-container').innerHTML = '<p style="color:var(--text3);text-align:center;padding:32px">Selecione um barbeiro</p>';
+      return;
+    }
+
+    const barbeiro = STATE.barbeiros.find(b => b.id === barbeiro_id);
+    const ags = await api('GET', '/api/agendamentos');
+    const agsBarbeiro = ags.filter(a => a.barbeiro_id === barbeiro_id).sort((a, b) => new Date(a.data_hora) - new Date(b.data_hora));
+
+    let html = `<div class="card">
+    <div class="card-header">📅 Agenda de ${barbeiro.nome}</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data/Hora</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Status</th></tr></thead>
+        <tbody>`;
+
+    if (agsBarbeiro.length === 0) {
+      html += '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Nenhum agendamento</td></tr>';
+    } else {
+      agsBarbeiro.forEach(a => {
+        const st = badgeStatus(a.status);
+        html += `<tr>
+        <td><strong>${fmtD(a.data_hora)} ${hora(a.data_hora)}</strong></td>
+        <td>${a.cliente_nome}</td>
+        <td>${a.servico_nome}</td>
+        <td style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(a.valor)}</td>
+        <td>${st}</td>
+      </tr>`;
+      });
+    }
+
+    html += `</tbody></table></div></div>`;
+    document.getElementById('barb-agenda-container').innerHTML = html;
+  }
+
+  function renderAgendaBarbeiroPrepare() {
+    fillSel('barb-agenda-sel', STATE.barbeiros, 'id', 'nome', 'Selecione um barbeiro...');
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  FINANCEIRO POR BARBEIRO
+  // ═══════════════════════════════════════════════════
+  async function renderFinanceiroBarbeiro() {
+    const barbeiro_id = parseInt(document.getElementById('barb-fin-sel').value);
+    if (!barbeiro_id) {
+      document.getElementById('barb-fin-container').innerHTML = '<p style="color:var(--text3);text-align:center;padding:32px">Selecione um barbeiro</p>';
+      return;
+    }
+
+    const barbeiro = STATE.barbeiros.find(b => b.id === barbeiro_id);
+    const dias = parseInt(document.getElementById('barb-fin-periodo').value) || 30;
+    const ags = await api('GET', '/api/agendamentos');
+
+    // Filtrar agendamentos deste barbeiro
+    const agsBarbeiro = ags.filter(a => a.barbeiro_id === barbeiro_id && a.status === 'concluido');
+
+    // Calcular métricas
+    const totalFat = agsBarbeiro.reduce((s, a) => s + a.valor, 0);
+    const qtdAtendimentos = agsBarbeiro.length;
+    const ticketMedio = qtdAtendimentos > 0 ? totalFat / qtdAtendimentos : 0;
+
+    // Agrupar por serviço
+    const servicos = {};
+    agsBarbeiro.forEach(a => {
+      if (!servicos[a.servico_nome]) servicos[a.servico_nome] = { qtd: 0, total: 0 };
+      servicos[a.servico_nome].qtd++;
+      servicos[a.servico_nome].total += a.valor;
+    });
+
+    let html = `<div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Faturamento Total</div><div class="stat-value gold">${fmt(totalFat)}</div></div>
+    <div class="stat-card green"><div class="stat-label">Atendimentos</div><div class="stat-value">${qtdAtendimentos}</div></div>
+    <div class="stat-card blue"><div class="stat-label">Ticket Médio</div><div class="stat-value">${fmt(ticketMedio)}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">💈 ${barbeiro.nome} — Serviços Realizados</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Serviço</th><th>Qtd</th><th>Receita</th><th>Média</th></tr></thead>
+        <tbody>`;
+
+    if (Object.keys(servicos).length === 0) {
+      html += '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:16px">Sem atendimentos no período</td></tr>';
+    } else {
+      Object.entries(servicos).forEach(([nome, dados]) => {
+        const media = dados.total / dados.qtd;
+        html += `<tr>
+        <td><strong>${nome}</strong></td>
+        <td>${dados.qtd}</td>
+        <td style="color:var(--gold)">${fmt(dados.total)}</td>
+        <td>${fmt(media)}</td>
+      </tr>`;
+      });
+    }
+
+    html += `</tbody></table></div></div>`;
+    document.getElementById('barb-fin-container').innerHTML = html;
+  }
+
+  function renderFinanceiroBarbeiroPrepare() {
+    fillSel('barb-fin-sel', STATE.barbeiros, 'id', 'nome', 'Selecione um barbeiro...');
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  SIDEBAR / TOPBAR
+  // ═══════════════════════════════════════════════════
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay-menu').classList.toggle('show');
+  });
+  document.getElementById('overlay-menu').addEventListener('click', closeSidebar);
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay-menu').classList.remove('show');
+  }
+
+  function updateDate() {
+    document.getElementById('topbar-date').textContent =
+      new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  updateDate();
+
+  // ═══════════════════════════════════════════════════
+  //  EDIÇÃO DE AGENDAMENTO (modal completo)
+  // ═══════════════════════════════════════════════════
+  async function abrirEdicaoAgendamento(id) {
+    // Tenta buscar do STATE; se não tiver (ex.: veio da agenda custom), busca da API
+    let a = STATE.agendamentos.find(x => x.id === id);
+    if (!a) {
+      try { a = await api('GET', `/api/agendamentos/${id}`); } catch (e) { }
+    }
+    if (!a) { toast('Agendamento não encontrado', 'err'); return; }
+
+    document.getElementById('edit-ag-id').value = id;
+
+    // Preencher selects
+    fillSel('edit-ag-cliente', STATE.clientes, 'id', 'nome', 'Selecione...');
+    fillSel('edit-ag-barbeiro', STATE.barbeiros, 'id', 'nome', 'Selecione...');
+    fillSelServicos('edit-ag-servico');
+
+    // Pré-selecionar valores atuais
+    document.getElementById('edit-ag-cliente').value = a.cliente_id;
+    document.getElementById('edit-ag-barbeiro').value = a.barbeiro_id;
+    document.getElementById('edit-ag-data').value = a.data_hora.slice(0, 10);
+    document.getElementById('edit-ag-status').value = a.status;
+    document.getElementById('edit-ag-servico').value = a.servico_id;
+
+    // Carregar horários disponíveis, mantendo o atual no topo
+    const carregarSlots = async (barbId, data, horaAtual) => {
+      const horSel = document.getElementById('edit-ag-horario');
+      horSel.innerHTML = `<option value="${data} ${horaAtual}">🕐 ${horaAtual} (atual)</option>`;
+      horSel.disabled = true;
+      try {
+        const slots = await api('GET', `/api/horarios_disponiveis?barbeiro_id=${barbId}&data=${data}`);
+        slots.forEach(s => {
+          if (s !== horaAtual)
+            horSel.innerHTML += `<option value="${data} ${s}">${s}</option>`;
+        });
+      } catch (e) {
+        horSel.innerHTML += '<option value="" disabled>Erro ao carregar horários</option>';
+      }
+      horSel.disabled = false;
+      horSel.value = `${data} ${horaAtual}`;
+    };
+
+    await carregarSlots(a.barbeiro_id, a.data_hora.slice(0, 10), hora(a.data_hora));
+
+    // Recarregar slots quando barbeiro ou data mudar
+    const onBarbOuDataChange = async () => {
+      const bid2 = document.getElementById('edit-ag-barbeiro').value;
+      const dt2 = document.getElementById('edit-ag-data').value;
+      if (!bid2 || !dt2) return;
+      const horSel = document.getElementById('edit-ag-horario');
+      horSel.innerHTML = '<option value="">Carregando...</option>';
+      horSel.disabled = true;
+      try {
+        const sl2 = await api('GET', `/api/horarios_disponiveis?barbeiro_id=${bid2}&data=${dt2}`);
+        horSel.innerHTML = '<option value="">Selecione um horário...</option>';
+        sl2.forEach(s => horSel.innerHTML += `<option value="${dt2} ${s}">${s}</option>`);
+      } catch (e) {
+        horSel.innerHTML = '<option value="">Erro ao carregar</option>';
+      }
+      horSel.disabled = false;
+    };
+
+    // Remover listeners antigos antes de adicionar novos (evita duplicação)
+    const barbEl = document.getElementById('edit-ag-barbeiro');
+    const dtEl = document.getElementById('edit-ag-data');
+    barbEl.onchange = onBarbOuDataChange;
+    dtEl.onchange = onBarbOuDataChange;
+
+    // Botão excluir — pede confirmação inline
+    const delBtn = document.getElementById('edit-ag-del-btn');
+    delBtn.textContent = '🗑 Excluir';
+    delBtn.className = 'btn-danger';
+    delBtn._confirmed = false;
+    delBtn.onclick = () => {
+      if (!delBtn._confirmed) {
+        delBtn.textContent = '⚠ Confirmar exclusão?';
+        delBtn.style.background = '#e74c3c';
+        delBtn._confirmed = true;
+        setTimeout(() => {
+          delBtn.textContent = '🗑 Excluir';
+          delBtn.style.background = '';
+          delBtn._confirmed = false;
+        }, 3000);
+      } else {
+        excluirAgendamento(id);
+      }
+    };
+
+    document.getElementById('edit-ag-concluir-btn').onclick = () => concluirAgendamento(id);
+    document.getElementById('edit-ag-postergar-btn').onclick = () => postergarAgendamento(id);
+
+    openModal('modal-editar-ag');
+    closeModal('modal-detalhe');
+  }
+
+  async function salvarEdicaoAgendamento() {
+    const id = document.getElementById('edit-ag-id').value;
+    const cliente_id = document.getElementById('edit-ag-cliente').value;
+    const barbeiro_id = document.getElementById('edit-ag-barbeiro').value;
+    const data_hora = document.getElementById('edit-ag-horario').value;
+    const servico_id = document.getElementById('edit-ag-servico').value;
+    const status = document.getElementById('edit-ag-status').value;
+
+    if (!barbeiro_id || !data_hora || !servico_id || !cliente_id) {
+      toast('Preencha todos os campos obrigatórios', 'err'); return;
+    }
+
+    const btn = document.querySelector('#modal-editar-ag .btn-gold');
+    btn.disabled = true; btn.textContent = 'Salvando...';
+    try {
+      await api('PUT', `/api/agendamentos/${id}`, { cliente_id, barbeiro_id, data_hora, servico_id, status });
+      closeModal('modal-editar-ag');
+      toast('✅ Agendamento atualizado com sucesso!', 'ok');
+      // Recarregar agendamentos e re-renderizar tela atual
+      const days = getWeek(agOffset);
+      const ini = days[0].toISOString().slice(0, 10);
+      const fim = days[6].toISOString().slice(0, 10);
+      STATE.agendamentos = await api('GET', `/api/agendamentos?data_ini=${ini}&data_fim=${fim}`);
+      renderAgenda();
+      renderDashboard();
+    } catch (e) {
+      toast('Erro: ' + (e.message || 'não foi possível salvar'), 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = '✓ Salvar Alterações';
+    }
+  }
+
+  async function excluirAgendamento(id) {
+    const btn = document.getElementById('edit-ag-del-btn');
+    btn.disabled = true; btn.textContent = 'Excluindo...';
+    try {
+      await api('DELETE', `/api/agendamentos/${id}`);
+      closeModal('modal-editar-ag');
+      toast('🗑 Agendamento excluído', 'ok');
+      const days = getWeek(agOffset);
+      const ini = days[0].toISOString().slice(0, 10);
+      const fim = days[6].toISOString().slice(0, 10);
+      STATE.agendamentos = await api('GET', `/api/agendamentos?data_ini=${ini}&data_fim=${fim}`);
+      renderAgenda();
+      renderDashboard();
+    } catch (e) {
+      toast('Erro ao excluir: ' + (e.message || ''), 'err');
+      btn.disabled = false; btn.textContent = '🗑 Excluir';
+    }
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  ANÁLISE GRÁFICA FINANCEIRA
+  // ═══════════════════════════════════════════════════
+  function prepAnaliseGrafica() {
+    const sel = document.getElementById('ag-barbeiro');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Todos os barbeiros</option>';
+    STATE.barbeiros.forEach(b => sel.innerHTML += `<option value="${b.id}"${b.id == cur ? ' selected' : ''}>${b.nome}</option>`);
+  }
+
+  async function renderAnaliseGrafica() {
+    const dias = parseInt(document.getElementById('ag-periodo').value) || 14;
+    const barbId = document.getElementById('ag-barbeiro').value;
+    const barbNome = barbId ? (STATE.barbeiros.find(b => b.id == barbId) || {}).nome : null;
+
+    // Buscar todos agendamentos concluídos do período
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const inicio = new Date(hoje); inicio.setDate(hoje.getDate() - (dias - 1));
+    const ini = inicio.toISOString().slice(0, 10);
+    const fim = hoje.toISOString().slice(0, 10);
+    let ags = await api('GET', `/api/agendamentos?data_ini=${ini}&data_fim=${fim}`);
+    ags = ags.filter(a => a.status === 'concluido');
+    if (barbId) ags = ags.filter(a => a.barbeiro_id == barbId);
+
+    document.getElementById('ag-chart-sub').textContent = barbNome ? `Barbeiro: ${barbNome}` : 'Todos os barbeiros';
+
+    // Montar fat por dia
+    const diasMap = {};
+    const todayStr = hoje.toISOString().slice(0, 10);
+    for (let i = 0; i < dias; i++) {
+      const d = new Date(inicio); d.setDate(inicio.getDate() + i);
+      diasMap[d.toISOString().slice(0, 10)] = { valor: 0, qtd: 0, barbeiros: {} };
+    }
+    ags.forEach(a => {
+      const d = a.data_hora.slice(0, 10);
+      if (diasMap[d]) {
+        diasMap[d].valor += a.valor;
+        diasMap[d].qtd++;
+        diasMap[d].barbeiros[a.barbeiro_nome] = (diasMap[d].barbeiros[a.barbeiro_nome] || 0) + a.valor;
+      }
+    });
+
+    const diasArr = Object.entries(diasMap);
+    const maxVal = Math.max(...diasArr.map(([, v]) => v.valor), 1);
+    const totalPeriodo = ags.reduce((s, a) => s + a.valor, 0);
+    const qtdTotal = ags.length;
+    const ticket = qtdTotal > 0 ? totalPeriodo / qtdTotal : 0;
+    const melhorEntry = diasArr.reduce((mx, e) => e[1].valor > mx[1].valor ? e : mx, diasArr[0] || ['—', { valor: 0 }]);
+
+    document.getElementById('ag-total').textContent = fmt(totalPeriodo);
+    document.getElementById('ag-qtd').textContent = qtdTotal;
+    document.getElementById('ag-ticket').textContent = fmt(ticket);
+    document.getElementById('ag-melhor').textContent = fmtD(melhorEntry[0]);
+    document.getElementById('ag-melhor-val').textContent = fmt(melhorEntry[1].valor);
+
+    // Renderizar gráfico de barras
+    const chart = document.getElementById('ag-chart-container');
+    const labels = document.getElementById('ag-chart-labels');
+    chart.innerHTML = '';
+    labels.innerHTML = '';
+    const HEIGHT = 200;
+    diasArr.forEach(([ds, info]) => {
+      const pct = Math.round((info.valor / maxVal) * HEIGHT);
+      const isToday = ds === todayStr;
+      const isMelhor = ds === melhorEntry[0] && melhorEntry[1].valor > 0;
+      const col = document.createElement('div');
+      col.className = 'ag-bar-col';
+      const barEl = document.createElement('div');
+      barEl.className = 'ag-bar' + (isMelhor ? ' highlight' : '') + (barbId ? ' barb-blue' : '');
+      barEl.style.height = (pct || 3) + 'px';
+      const tip = `${fmtD(ds)}\n${fmt(info.valor)}\n${info.qtd} atend.`;
+      barEl.setAttribute('data-tip', `${fmtD(ds)} | ${fmt(info.valor)} | ${info.qtd} ag.`);
+      col.appendChild(barEl);
+      chart.appendChild(col);
+
+      const lbl = document.createElement('div');
+      lbl.className = 'ag-label' + (isToday ? ' today' : '');
+      const parts = ds.slice(5).split('-');
+      lbl.textContent = parts[1] + '/' + parts[0];
+      lbl.style.flex = '1';
+      labels.appendChild(lbl);
+    });
+
+    // Top serviços
+    const servMap = {};
+    ags.forEach(a => {
+      if (!servMap[a.servico_nome]) servMap[a.servico_nome] = { qtd: 0, total: 0 };
+      servMap[a.servico_nome].qtd++; servMap[a.servico_nome].total += a.valor;
+    });
+    const servArr = Object.entries(servMap).sort((a, b) => b[1].total - a[1].total).slice(0, 5);
+    const maxServ = servArr.length > 0 ? servArr[0][1].total : 1;
+    const servEl = document.getElementById('ag-servicos');
+    if (!servArr.length) { servEl.innerHTML = '<p style="color:var(--text3);font-size:13px">Sem dados no período</p>'; }
+    else {
+      servEl.innerHTML = servArr.map(([nome, d]) => {
+        const pct = Math.round(d.total / maxServ * 100);
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+            <span style="color:var(--text)">${nome}</span>
+            <span style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(d.total)}</span>
+          </div>
+          <div style="height:6px;background:var(--bg4);border-radius:3px">
+            <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));width:${pct}%;transition:width .5s"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">${d.qtd} atendimentos · ${pct}% da receita</div>
+        </div>`;
+      }).join('');
+    }
+
+    // Comparativo barbeiros (ou detalhe do barbeiro selecionado)
+    const barbHdr = document.getElementById('ag-barb-header');
+    const barbComp = document.getElementById('ag-barbeiros-comp');
+    if (barbId) {
+      barbHdr.textContent = `📅 Desempenho de ${barbNome} por semana`;
+      // Agrupar por semana
+      const semanas = {};
+      ags.forEach(a => {
+        const d = new Date(a.data_hora.slice(0, 10));
+        const wk = `Sem ${Math.ceil((d.getDate()) / 7)} ${d.toLocaleString('pt-BR', { month: 'short' })}`;
+        semanas[wk] = (semanas[wk] || 0) + a.valor;
+      });
+      barbComp.innerHTML = Object.entries(semanas).map(([s, v]) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--text2)">${s}</span><span style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(v)}</span></div>`).join('') || '<p style="color:var(--text3);font-size:13px">Sem dados</p>';
+    } else {
+      barbHdr.textContent = '💈 Comparativo entre Barbeiros';
+      const barbMap = {};
+      ags.forEach(a => {
+        if (!barbMap[a.barbeiro_nome]) barbMap[a.barbeiro_nome] = { total: 0, qtd: 0 };
+        barbMap[a.barbeiro_nome].total += a.valor;
+        barbMap[a.barbeiro_nome].qtd++;
+      });
+      const barbArr = Object.entries(barbMap).sort((a, b) => b[1].total - a[1].total);
+      const maxB = barbArr.length > 0 ? barbArr[0][1].total : 1;
+      barbComp.innerHTML = barbArr.map(([nome, d]) => {
+        const pct = Math.round(d.total / maxB * 100);
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+            <span style="color:var(--text)">${nome}</span>
+            <span style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(d.total)}</span>
+          </div>
+          <div style="height:6px;background:var(--bg4);border-radius:3px">
+            <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#4a7fc1,#6b9fe8);width:${pct}%;transition:width .5s"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">${d.qtd} atend. · ${pct}% do top</div>
+        </div>`;
+      }).join('') || '<p style="color:var(--text3);font-size:13px">Sem dados no período</p>';
+    }
+
+    // Tabela detalhada
+    const tbody = document.getElementById('ag-tabela');
+    tbody.innerHTML = '';
+    diasArr.reverse().forEach(([ds, info]) => {
+      if (info.qtd === 0) return;
+      const top = Object.entries(info.barbeiros).sort((a, b) => b[1] - a[1])[0];
+      const media = info.qtd > 0 ? info.valor / info.qtd : 0;
+      tbody.innerHTML += `<tr>
+        <td><strong>${fmtD(ds)}</strong>${ds === todayStr ? ' <span class="badge gold">hoje</span>' : ''}</td>
+        <td>${info.qtd}</td>
+        <td style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(info.valor)}</td>
+        <td>${fmt(media)}</td>
+        <td>${top ? top[0] : '—'}</td>
+      </tr>`;
+    });
+    if (!tbody.innerHTML)
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">Sem atendimentos concluídos no período</td></tr>';
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  AGENDA CUSTOMIZÁVEL (modal FAB)
+  // ═══════════════════════════════════════════════════
+  let acOffset = 0;
+
+  function abrirAgendaCustom() {
+    acOffset = 0;
+    fillSel('ac-barbeiro', STATE.barbeiros, 'id', 'nome', 'Todos os barbeiros');
+    renderAgendaCustom();
+    openModal('modal-agenda-custom');
+  }
+
+  async function renderAgendaCustom() {
+    const days = getWeek(acOffset);
+    const ini = days[0].toISOString().slice(0, 10);
+    const fim = days[6].toISOString().slice(0, 10);
+    let ags = await api('GET', `/api/agendamentos?data_ini=${ini}&data_fim=${fim}`);
+    const filtroBarb = document.getElementById('ac-barbeiro')?.value;
+    if (filtroBarb) ags = ags.filter(a => a.barbeiro_id == filtroBarb);
+
+    const t = today();
+    document.getElementById('ac-semana-label').textContent = fmtD(ini) + ' — ' + fmtD(fim);
+
+    const grid = document.getElementById('ac-grid');
+    grid.innerHTML = '';
+    days.forEach((d, i) => {
+      const ds = d.toISOString().slice(0, 10);
+      const isToday = ds === t;
+      const agsDay = ags.filter(a => a.data_hora.slice(0, 10) === ds).sort((a, b) => a.data_hora > b.data_hora ? 1 : -1);
+      const div = document.createElement('div');
+      div.className = 'agenda-custom-day' + (isToday ? ' today-col' : '');
+      let evHtml = agsDay.map(ev => {
+        const cls = ev.status === 'concluido' ? 'green' : ev.status === 'cancelado' ? 'red' : '';
+        return `<div class="ac-event ${cls}" onclick="abrirEdicaoAgendamento(${ev.id});closeModal('modal-agenda-custom')">
+          <div class="ev-hora">${hora(ev.data_hora)}</div>
+          <div class="ev-cli">${ev.cliente_nome}</div>
+          <div class="ev-svc">${ev.servico_nome}</div>
+        </div>`;
+      }).join('');
+      if (!evHtml) evHtml = '<div style="font-size:10px;color:var(--text3);text-align:center;padding:8px">livre</div>';
+      div.innerHTML = `<div class="agenda-custom-day-header">
+        <div class="day-w">${DIAS_PT[i]}</div>
+        <div class="day-n">${d.getDate()}</div>
+        ${agsDay.length > 0 ? `<div style="font-size:9px;color:var(--text3)">${agsDay.length} ag.</div>` : ''}
+      </div>${evHtml}
+      <div style="margin-top:6px;text-align:center">
+        <button class="btn-sm" style="font-size:10px;padding:3px 8px" onclick="openModal('modal-agendamento');document.getElementById('m-data').value='${ds}'">+ ag.</button>
+      </div>`;
+      grid.appendChild(div);
+    });
+
+    // Resumo estatístico abaixo
+    const total = ags.reduce((s, a) => s + (a.status === 'concluido' ? a.valor : 0), 0);
+    const pendentes = ags.filter(a => a.status === 'pendente' || a.status === 'confirmado').length;
+    document.getElementById('ac-resumo').innerHTML = `
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text3);padding:8px 4px;border-top:1px solid var(--border);margin-top:4px">
+        <span>📅 <strong style="color:var(--text)">${ags.length}</strong> agendamentos na semana</span>
+        <span>✅ <strong style="color:var(--green)">${ags.filter(a => a.status === 'concluido').length}</strong> concluídos</span>
+        <span>⏳ <strong style="color:var(--gold)">${pendentes}</strong> pendentes</span>
+        <span>💰 Faturamento real: <strong style="color:var(--gold)">${fmt(total)}</strong></span>
+      </div>`;
+  }
+
+  document.getElementById('ac-ant').addEventListener('click', () => { acOffset--; renderAgendaCustom(); });
+  document.getElementById('ac-prox').addEventListener('click', () => { acOffset++; renderAgendaCustom(); });
+  document.getElementById('ac-hoje').addEventListener('click', () => { acOffset = 0; renderAgendaCustom(); });
+
+  // ═══════════════════════════════════════════════════
+  //  FINANCEIRO UNIFICADO (geral + por barbeiro)
+  // ═══════════════════════════════════════════════════
+  function prepFinanceiro() {
+    const sel = document.getElementById('fin-barbeiro');
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Todos os barbeiros</option>';
+    STATE.barbeiros.forEach(b => sel.innerHTML += `<option value="${b.nome}"${b.nome === cur ? ' selected' : ''}>${b.nome}</option>`);
+  }
+
+  async function renderFinanceiro() {
+    const dias = document.getElementById('fin-periodo')?.value || 30;
+    const barbFiltro = document.getElementById('fin-barbeiro')?.value || '';
+    const d = await api('GET', `/api/financeiro?dias=${dias}`);
+
+    // Filtrar por barbeiro se selecionado
+    const porBarb = barbFiltro
+      ? d.por_barbeiro.filter(b => b.nome === barbFiltro)
+      : d.por_barbeiro;
+    const totalFiltrado = barbFiltro
+      ? (d.por_barbeiro.find(b => b.nome === barbFiltro) || { valor: 0 }).valor
+      : d.total_cortes;
+    const cortesCount = barbFiltro
+      ? (d.por_servico.reduce((s, sv) => s + sv.qtd, 0))  // aproximação
+      : d.qtd_cortes;
+    const ticket = cortesCount > 0 ? totalFiltrado / cortesCount : d.ticket_medio;
+
+    document.getElementById('fin-total').textContent = fmt(totalFiltrado + (barbFiltro ? 0 : d.total_produtos));
+    document.getElementById('fin-cortes').textContent = barbFiltro ? '—' : d.qtd_cortes;
+    document.getElementById('fin-ticket').textContent = fmt(d.ticket_medio);
+    document.getElementById('fin-produtos').textContent = fmt(barbFiltro ? 0 : d.total_produtos);
+    document.getElementById('fin-barb-header').textContent = barbFiltro ? `Serviços — ${barbFiltro}` : 'Por Barbeiro';
+
+    // Gráfico diário
+    const bars = document.getElementById('chart-fin');
+    const lbls = document.getElementById('chart-labels');
+    const max = Math.max(...d.fat_diario.map(x => x.valor), 1);
+    bars.innerHTML = d.fat_diario.map(x => `<div class="chart-bar" style="height:${Math.round(x.valor / max * 100)}%;min-height:3px" title="${x.data}: ${fmt(x.valor)}"></div>`).join('');
+    lbls.innerHTML = d.fat_diario.map(x => `<span style="flex:1;font-size:9px;text-align:center;color:var(--text3)">${x.data.slice(5)}</span>`).join('');
+
+    // Por barbeiro ou serviços se filtrado
+    const barbEl = document.getElementById('fin-barbeiros');
+    if (!barbFiltro) {
+      const maxB = Math.max(...d.por_barbeiro.map(b => b.valor), 1);
+      barbEl.innerHTML = d.por_barbeiro.map(b => `
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${b.nome}</span><span style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(b.valor)}</span></div>
+          <div style="height:5px;background:var(--bg4);border-radius:3px"><div style="height:5px;border-radius:3px;background:var(--gold);width:${Math.round(b.valor / maxB * 100)}%"></div></div>
+        </div>`).join('') || '<p style="color:var(--text3);font-size:13px">Sem dados</p>';
+    } else {
+      barbEl.innerHTML = `<p style="color:var(--text3);font-size:13px;padding:8px 0">Ver Análise Gráfica para detalhe por barbeiro</p>`;
+    }
+
+    // Serviços
+    const total = d.por_servico.reduce((s, sv) => s + sv.total, 0) || 1;
+    document.getElementById('fin-servicos').innerHTML = d.por_servico
+      .sort((a, b) => b.total - a.total)
+      .map(sv => `<tr><td>${sv.nome}</td><td>${sv.qtd}</td><td style="color:var(--gold);font-family:'DM Mono',monospace">${fmt(sv.total)}</td><td>${Math.round(sv.total / total * 100)}%</td></tr>`)
+      .join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">Sem dados no período</td></tr>';
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  BOTÕES DE CONCLUSÃO E POSTERGAÇÃO DE AGENDAMENTO
+  // ═══════════════════════════════════════════════════
+  async function concluirAgendamento(id) {
+    try {
+      await api('PUT', `/api/agendamentos/${id}`, { status: 'concluido' });
+      toast('✅ Atendimento concluído! Registrado no faturamento.', 'ok');
+      const days = getWeek(agOffset);
+      STATE.agendamentos = await api('GET', `/api/agendamentos?data_ini=${days[0].toISOString().slice(0, 10)}&data_fim=${days[6].toISOString().slice(0, 10)}`);
+      renderAgenda(); renderDashboard();
+      closeModal('modal-editar-ag');
+    } catch (e) { toast('Erro: ' + e.message, 'err'); }
+  }
+
+  async function postergarAgendamento(id) {
+    const a = STATE.agendamentos.find(x => x.id === id);
+    if (!a) return;
+    // Avançar 30 minutos
+    const dt = new Date(a.data_hora.replace(' ', 'T'));
+    dt.setMinutes(dt.getMinutes() + 30);
+    const nova = dt.toISOString().slice(0, 16).replace('T', ' ');
+    try {
+      await api('PUT', `/api/agendamentos/${id}`, { data_hora: nova, barbeiro_id: a.barbeiro_id, servico_id: a.servico_id, cliente_id: a.cliente_id, status: a.status });
+      toast(`⏰ Postergado para ${nova.slice(11, 16)}`, 'ok');
+      const days = getWeek(agOffset);
+      STATE.agendamentos = await api('GET', `/api/agendamentos?data_ini=${days[0].toISOString().slice(0, 10)}&data_fim=${days[6].toISOString().slice(0, 10)}`);
+      renderAgenda();
+      closeModal('modal-editar-ag');
+    } catch (e) { toast('Erro: ' + e.message, 'err'); }
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  HORÁRIOS POR DIA DA SEMANA
+  // ═══════════════════════════════════════════════════
+  const DIAS_SEMANA_NOMES = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+
+  async function renderHorariosSemana() {
+    let horarios = [];
+    try { horarios = await api('GET', '/api/horarios_semana'); } catch (e) { }
+    const grid = document.getElementById('horarios-semana-grid');
+    grid.innerHTML = DIAS_SEMANA_NOMES.map((nome, i) => {
+      const h = horarios.find(x => x.dia_semana === i) || { abertura: '08:00', fechamento: '20:00', fechado: 0 };
+      const fechado = h.fechado ? 'checked' : '';
+      const isFds = i >= 5;
+      const borderFds = isFds ? 'border-left:3px solid rgba(201,168,76,.5);' : '';
+      const opacidade = h.fechado ? 'opacity:0.5;' : '';
+      return `<div class="horario-dia-row" id="hrow-${i}" style="display:grid;grid-template-columns:160px 1fr 1fr 150px;gap:14px;align-items:center;padding:14px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg3);${borderFds}${opacidade}flex-wrap:wrap">
+        <strong style="color:${isFds ? 'var(--gold)' : 'var(--text2)'};font-size:14px">${isFds ? '🌟 ' : ''}${nome}</strong>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Abertura</label>
+          <input type="time" id="h-ab-${i}" value="${h.abertura || '08:00'}" ${h.fechado ? 'disabled' : ''} style="background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:9px 12px;border-radius:var(--radius);font-size:14px;width:100%;outline:none">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Fechamento</label>
+          <input type="time" id="h-fe-${i}" value="${h.fechamento || '20:00'}" ${h.fechado ? 'disabled' : ''} style="background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:9px 12px;border-radius:var(--radius);font-size:14px;width:100%;outline:none">
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--text2);user-select:none">
+          <input type="checkbox" id="h-fch-${i}" ${fechado} onchange="toggleDiaFechado(${i})" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer"> Fechado
+        </label>
+      </div>`;
+    }).join('');
+  }
+
+  function toggleDiaFechado(i) {
+    const ch = document.getElementById(`h-fch-${i}`).checked;
+    document.getElementById(`h-ab-${i}`).disabled = ch;
+    document.getElementById(`h-fe-${i}`).disabled = ch;
+    const row = document.getElementById(`hrow-${i}`);
+    row.style.opacity = ch ? '0.5' : '1';
+  }
+
+  async function salvarHorariosSemana() {
+    const dias = DIAS_SEMANA_NOMES.map((_, i) => ({
+      dia_semana: i,
+      abertura: document.getElementById(`h-ab-${i}`)?.value || '08:00',
+      fechamento: document.getElementById(`h-fe-${i}`)?.value || '20:00',
+      fechado: document.getElementById(`h-fch-${i}`)?.checked ? 1 : 0
+    }));
+    try {
+      await api('PUT', '/api/horarios_semana', dias);
+      toast('✅ Horários salvos com sucesso!', 'ok');
+    } catch (e) { toast('Erro ao salvar: ' + e.message, 'err'); }
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  MENSAGENS BARBEARIA
+  // ═══════════════════════════════════════════════════
+  let msgClienteAtivo = null;
+  let msgNomeAtivo = null;
+  let msgPollInterval = null;
+  let msgTabAtual = 'conv'; // 'conv' | 'hoje'
+
+  function setMsgTab(tab) {
+    msgTabAtual = tab;
+    const tConv = document.getElementById('msg-tab-conv');
+    const tHoje = document.getElementById('msg-tab-hoje');
+    const pConv = document.getElementById('msg-painel-conv');
+    const pHoje = document.getElementById('msg-painel-hoje');
+    if (tab === 'conv') {
+      tConv.style.background = 'var(--gold-dim)';
+      tConv.style.color = 'var(--gold)';
+      tConv.style.borderBottomColor = 'var(--gold)';
+      tHoje.style.background = 'transparent';
+      tHoje.style.color = 'var(--text3)';
+      tHoje.style.borderBottomColor = 'transparent';
+      pConv.style.display = '';
+      pHoje.style.display = 'none';
+    } else {
+      tHoje.style.background = 'var(--gold-dim)';
+      tHoje.style.color = 'var(--gold)';
+      tHoje.style.borderBottomColor = 'var(--gold)';
+      tConv.style.background = 'transparent';
+      tConv.style.color = 'var(--text3)';
+      tConv.style.borderBottomColor = 'transparent';
+      pHoje.style.display = '';
+      pConv.style.display = 'none';
+    }
+  }
+
+  async function renderMensagensBarbearia() {
+    const bid = STATE.barbearia?.id;
+    if (!bid) { setTimeout(renderMensagensBarbearia, 500); return; }
+
+    const painelHojeEl = document.getElementById('msg-painel-hoje');
+    if (painelHojeEl) painelHojeEl.innerHTML = '<div style="padding:20px;font-size:13px;color:var(--text3);text-align:center">Carregando...</div>';
+
+    // ── 1. Carregar mensagens e clientes ──
+    let msgs = [];
+    try { msgs = await api('GET', `/api/mensagens/${bid}`); } catch (e) { }
+
+    let clientes = [];
+    try { clientes = await api('GET', '/api/clientes/todos'); } catch (e) { clientes = []; }
+    STATE.msgClientes = clientes;
+
+    // Mapa id → nome para lookup rápido
+    const cliNomeMap = {};
+    clientes.forEach(c => { cliNomeMap[c.id] = c; });
+    (STATE.clientes || []).forEach(c => { if (!cliNomeMap[c.id]) cliNomeMap[c.id] = c; });
+
+    // Atualizar select oculto (compatibilidade)
+    const clienteSelect = document.getElementById('msg-cliente-select');
+    if (clienteSelect) {
+      clienteSelect.innerHTML = '<option value="">Selecione um cliente...</option>' + clientes.map(c => `
+        <option value="${c.id}">${c.nome || 'Cliente #' + c.id}</option>
+      `).join('');
+      if (msgClienteAtivo) clienteSelect.value = msgClienteAtivo;
+    }
+
+    // Agrupar por cliente (conversas existentes)
+    const clienteMap = {};
+    msgs.forEach(m => {
+      const cid = m.cliente_id;
+      if (!cid) return; // ignora mensagens sem cliente associado
+      if (!clienteMap[cid]) clienteMap[cid] = { msgs: [], naoLidas: 0, nome: cliNomeMap[cid]?.nome || `Cliente #${cid}` };
+      clienteMap[cid].msgs.push(m);
+      if (!m.lida && m.tipo_remetente === 'cliente') clienteMap[cid].naoLidas++;
+    });
+    // Enriquecer nomes
+    (STATE.agendamentos || []).forEach(a => {
+      if (a.cliente_id && a.cliente_nome && clienteMap[a.cliente_id]) {
+        clienteMap[a.cliente_id].nome = a.cliente_nome;
+      }
+    });
+
+    // ── Renderizar painel "Conversas" ──
+    const painelConv = document.getElementById('msg-painel-conv');
+
+    if (!Object.keys(clienteMap).length) {
+      painelConv.innerHTML = '<div style="padding:20px;font-size:13px;color:var(--text3);text-align:center">Nenhuma conversa ainda</div>';
+    } else {
+      painelConv.innerHTML = Object.entries(clienteMap).map(([cid, info]) => {
+        const ultima = info.msgs[info.msgs.length - 1];
+        const badge = info.naoLidas > 0 ? `<span style="background:#e74c3c;color:#fff;font-size:10px;padding:1px 6px;border-radius:99px;margin-left:4px">${info.naoLidas}</span>` : '';
+        const ativo = msgClienteAtivo == cid ? 'background:var(--bg3);border-left:2px solid var(--gold);' : '';
+        return `<div onclick="abrirConversa(${cid},${JSON.stringify(info.nome).replace(/"/g, "'")},${bid})"
+          style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;${ativo}"
+          onmouseover="this.style.background='var(--bg3)'" onmouseout="if(${msgClienteAtivo}!=${cid})this.style.background=''">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+            <strong style="font-size:13px;color:var(--text)">${info.nome}</strong>${badge}
+          </div>
+          <div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ultima?.texto?.slice(0, 40) || '...'}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // ── 2. Agendados hoje ──
+    const hoje = new Date().toISOString().slice(0, 10);
+    const agsHoje = (STATE.agendamentos || []).filter(a =>
+      a.data_hora && a.data_hora.slice(0, 10) === hoje && a.status !== 'cancelado'
+    );
+
+    const clientesHojeMap = {};
+    agsHoje.forEach(a => {
+      const cid = a.cliente_id;
+      if (!cid) return;
+      if (!clientesHojeMap[cid]) {
+        const nomeApi = a.cliente_nome || '';
+        const cli = cliNomeMap[cid];
+        const nome = nomeApi || cli?.nome || `Cliente #${cid}`;
+        const tel = cli?.telefone || '';
+        clientesHojeMap[cid] = { nome, horarios: [], telefone: tel };
+      }
+      clientesHojeMap[cid].horarios.push(a.data_hora.slice(11, 16));
+    });
+
+    const badgeHoje = document.getElementById('msg-badge-hoje');
+    const totalAgHoje = Object.keys(clientesHojeMap).length;
+    badgeHoje.textContent = totalAgHoje;
+    badgeHoje.style.display = totalAgHoje > 0 ? 'inline' : 'none';
+
+    const painelHoje = document.getElementById('msg-painel-hoje');
+    if (!totalAgHoje) {
+      painelHoje.innerHTML = '<div style="padding:20px;font-size:13px;color:var(--text3);text-align:center">Sem agendamentos para hoje</div>';
+    } else {
+      painelHoje.innerHTML = Object.entries(clientesHojeMap).map(([cid, info]) => {
+        const temConversa = !!clienteMap[cid];
+        const horariosStr = info.horarios.sort().join(', ');
+        const ativo = msgClienteAtivo == cid ? 'background:var(--bg3);border-left:2px solid var(--gold);' : '';
+        const tag = temConversa
+          ? `<span style="font-size:10px;background:var(--gold-dim);color:var(--gold);border-radius:99px;padding:1px 7px;border:1px solid var(--gold)">conversa ativa</span>`
+          : `<span style="font-size:10px;background:var(--green-dim);color:var(--green);border-radius:99px;padding:1px 7px;border:1px solid var(--green)">novo</span>`;
+        return `<div onclick="abrirConversa(${cid},${JSON.stringify(info.nome).replace(/"/g, "'")},${bid})"
+          style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;${ativo}"
+          onmouseover="this.style.background='var(--bg3)'" onmouseout="if(${msgClienteAtivo}!=${cid})this.style.background=''">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <strong style="font-size:13px;color:var(--text)">${info.nome}</strong>${tag}
+          </div>
+          <div style="font-size:11px;color:var(--gold);font-family:'DM Mono',monospace">⏰ ${horariosStr}</div>
+          ${info.telefone ? `<div style="font-size:10px;color:var(--text3);margin-top:2px">📱 ${info.telefone}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    const totalNaoLidas = Object.values(clienteMap).reduce((s, c) => s + c.naoLidas, 0);
+    document.getElementById('badge-msg').style.display = (totalNaoLidas > 0 || totalAgHoje > 0) ? 'inline' : 'none';
+
+    if (msgClienteAtivo) abrirConversa(msgClienteAtivo, msgNomeAtivo, bid);
+  }
+
+  function mostrarNovaConversa() {
+    const todosClientes = STATE.msgClientes || STATE.clientes || [];
+    if (!todosClientes.length) { toast('Nenhum cliente cadastrado ainda', 'err'); return; }
+
+    const overlay = document.createElement('div');
+    overlay.id = 'nova-conv-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center';
+    overlay.innerHTML = `
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);width:340px;max-height:500px;display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <strong style="color:var(--text);font-size:14px">Nova conversa</strong>
+          <button id="nova-conv-fechar" style="background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer">×</button>
+        </div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--border)">
+          <input id="nova-conv-busca" placeholder="Buscar cliente..." autocomplete="off"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;color:var(--text);font-size:13px;outline:none">
+        </div>
+        <div id="nova-conv-lista" style="overflow-y:auto;flex:1">
+          ${todosClientes.map(c => `
+            <div class="nova-conv-item" data-id="${c.id}" data-nome="${(c.nome||'').replace(/"/g,'&quot;')}"
+              style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px;color:var(--text)"
+              data-busca="${(c.nome||'').toLowerCase()}"
+              onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
+              ${c.nome || 'Cliente #' + c.id}
+              ${c.telefone ? `<div style="font-size:11px;color:var(--text3)">📱 ${c.telefone}</div>` : ''}
+            </div>`).join('')}
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#nova-conv-fechar').onclick = () => overlay.remove();
+    overlay.querySelector('#nova-conv-busca').addEventListener('input', function() {
+      const busca = this.value.toLowerCase();
+      overlay.querySelectorAll('.nova-conv-item').forEach(el => {
+        el.style.display = el.dataset.busca.includes(busca) ? '' : 'none';
+      });
+    });
+    overlay.querySelectorAll('.nova-conv-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const cid = parseInt(el.dataset.id);
+        const nome = el.dataset.nome;
+        overlay.remove();
+        const bid = STATE.barbearia?.id;
+        abrirConversa(cid, nome, bid);
+        setMsgTab('conv');
+      });
+    });
+    overlay.querySelector('#nova-conv-busca').focus();
+  }
+
+  async function abrirConversa(clienteId, nomeCliente, _bid) {
+    const bid = STATE.barbearia?.id;
+    if (!bid) { toast('Barbearia não carregada', 'err'); return; }
+    msgClienteAtivo = clienteId;
+
+    // Cancela polling anterior se existir
+    if (msgPollInterval) { clearInterval(msgPollInterval); msgPollInterval = null; }
+    if (nomeCliente) {
+      msgNomeAtivo = nomeCliente;
+      const headerSpan = document.querySelector('#msg-chat-header span:first-child');
+      if (headerSpan) headerSpan.textContent = `💬 ${nomeCliente}`;
+    }
+    const clienteSelect = document.getElementById('msg-cliente-select');
+    if (clienteSelect) clienteSelect.value = clienteId;
+
+    // Mostrar badge de agendamento de hoje se aplicável
+    const hoje = new Date().toISOString().slice(0, 10);
+    const agsHojeCliente = (STATE.agendamentos || []).filter(a =>
+      a.cliente_id == clienteId && a.data_hora?.slice(0, 10) === hoje && a.status !== 'cancelado'
+    );
+    const agBadge = document.getElementById('msg-chat-ag-badge');
+    if (agsHojeCliente.length) {
+      const horarios = agsHojeCliente.map(a => a.data_hora.slice(11, 16)).sort().join(', ');
+      agBadge.textContent = `📅 Hoje: ${horarios}`;
+      agBadge.style.display = 'inline';
+    } else {
+      agBadge.style.display = 'none';
+    }
+
+    let msgs = [];
+    try { msgs = await api('GET', `/api/mensagens/${bid}`); } catch (e) { }
+    const conv = msgs.filter(m => m.cliente_id == clienteId);
+
+    const body = document.getElementById('msg-chat-body');
+    body.innerHTML = conv.map(m => {
+      const isBarbearia = m.tipo_remetente === 'barbearia';
+      return `<div style="display:flex;justify-content:${isBarbearia ? 'flex-end' : 'flex-start'}">
+        <div style="max-width:72%;padding:10px 14px;border-radius:${isBarbearia ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};background:${isBarbearia ? 'var(--gold-dim2)' : 'var(--bg3)'};border:1px solid ${isBarbearia ? 'var(--gold)' : 'var(--border)'};font-size:13px;color:var(--text)">
+          ${m.texto}
+          <div style="font-size:10px;color:var(--text3);margin-top:4px;text-align:right">${m.enviado_em?.slice(11, 16) || ''}</div>
+        </div>
+      </div>`;
+    }).join('') || '<div style="text-align:center;color:var(--text3);padding:32px;font-size:13px">Sem mensagens nesta conversa. Diga olá! 👋</div>';
+    body.scrollTop = body.scrollHeight;
+
+    // Marcar como lidas
+    try { await api('POST', `/api/mensagens/${bid}/marcar_lida`, {}); } catch (e) { }
+    document.getElementById('badge-msg').style.display = 'none';
+
+    // Polling: atualiza conversa a cada 5s enquanto estiver aberta
+    if (!msgPollInterval) {
+      msgPollInterval = setInterval(() => {
+        if (msgClienteAtivo) abrirConversa(msgClienteAtivo, null, null);
+      }, 5000);
+    }
+  }
+
+  async function enviarMensagem() {
+    const inp = document.getElementById('msg-input');
+    const texto = inp.value.trim();
+    if (!texto || !msgClienteAtivo) return;
+    const bid = STATE.barbearia?.id;
+    try {
+      await api('POST', `/api/mensagens/${bid}`, { texto, cliente_id: msgClienteAtivo });
+      inp.value = '';
+      abrirConversa(msgClienteAtivo, msgNomeAtivo, bid);
+    } catch (e) { toast('Erro ao enviar: ' + e.message, 'err'); }
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════════════════
+  (async () => {
+    await carregarBase();
+    renderDashboard();
+  })();
+</script>
+{% endblock %}

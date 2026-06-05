@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+{% block titulo %}Painel do Cliente{% endblock %}
+{% block conteudo %}
+<style>
+:root{--purple:#8c5bff;--purple2:#c47dff;--gold:#c9a84c;--gold2:#e8c96a;--bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--bg4:#222;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);--text:#f3e9d2;--text2:#c9b783;--text3:#555;--green:#27ae60;--red:#e74c3c;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+
+.wrap{max-width:1140px;margin:0 auto;padding:20px 16px 60px}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 22px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:20px}
+.hdr h1{font-size:1.2rem;color:var(--text);display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:6px}
+.tab{padding:9px 18px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;transition:all .2s}
+.tab.on{background:var(--purple);border-color:var(--purple2);color:#fff}
+
+/* PANELS */
+.pnl{display:none}.pnl.on{display:block}
+
+/* AGENDAR layout */
+.ag-layout{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+@media(max-width:780px){.ag-layout{grid-template-columns:1fr}}
+
+/* STEP CARD */
+.step{background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.step-hdr{padding:13px 18px;background:var(--bg3);border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:10px}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-body{padding:14px 18px}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-size:13px;cursor:pointer;transition:all .2s;text-align:left}
+.chip:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+.chip.on{background:var(--purple);border-color:var(--purple2);color:#fff}
+.chip.cart{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--gold)}
+
+/* HORÁRIOS */
+.h-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hslot{padding:7px 13px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.hslot:hover{border-color:var(--purple);color:var(--text)}
+.hslot.on{background:var(--purple);border-color:var(--purple2);color:#fff}
+
+/* DATE */
+input[type=date]{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:var(--radius);font-size:13px;outline:none}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
+input[type=text]{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:var(--radius);font-size:13px;outline:none;width:100%}
+
+/* CARRINHO */
+.cart-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;position:sticky;top:20px;overflow:hidden}
+.cart-hdr{padding:14px 18px;background:var(--bg3);border-bottom:1px solid var(--border);font-weight:600;color:var(--text2);font-size:14px;display:flex;align-items:center;justify-content:space-between}
+.cart-badge{background:var(--purple);color:#fff;padding:1px 8px;border-radius:99px;font-size:11px}
+.cart-body{padding:10px 14px;min-height:80px}
+.cart-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.cart-item:last-child{border-bottom:none}
+.ci-name{color:var(--text);font-weight:500}
+.ci-dur{color:var(--text3);font-size:11px;margin-top:2px}
+.ci-price{color:var(--gold);font-family:monospace;white-space:nowrap}
+.ci-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:0 2px;line-height:1}
+.ci-del:hover{color:var(--red)}
+.cart-total{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.cart-dur{padding:2px 18px 10px;font-size:11px;color:var(--text3);text-align:center}
+.cart-foot{padding:10px 14px}
+.btn-ok{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s}
+.btn-ok:hover{filter:brightness(1.08)}
+.btn-ok:disabled{opacity:.45;cursor:not-allowed}
+
+/* MEUS AGs */
+.ag-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+.ag-ico{font-size:24px;margin-top:2px}
+.ag-info{flex:1}
+.ag-title{font-weight:600;color:var(--text);font-size:14px;margin-bottom:3px}
+.ag-sub{color:var(--text3);font-size:12px}
+.badge{padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600}
+.badge.pendente{background:rgba(201,168,76,.15);color:var(--gold)}
+.badge.confirmado{background:rgba(52,152,219,.15);color:#3498db}
+.badge.concluido{background:rgba(39,174,96,.15);color:var(--green)}
+.badge.cancelado{background:rgba(231,76,60,.15);color:var(--red)}
+
+/* CHAT */
+.chat-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:580px}
+.chat-top{padding:14px 18px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chat-top h3{font-size:14px;color:var(--text2);font-weight:600}
+.chat-sel{background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:8px;font-size:13px;outline:none;cursor:pointer}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-in{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.chat-in input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;color:var(--text);font-size:13px;outline:none}
+.btn-send{padding:10px 20px;border-radius:10px;border:none;background:var(--purple);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.msg-bubble{max-width:74%;padding:10px 14px;border-radius:16px;font-size:13px;color:var(--text);line-height:1.45}
+.msg-time{font-size:10px;color:var(--text3);margin-top:4px;text-align:right}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e2d1e;border:1px solid #27ae60;color:#d9f3d1;padding:12px 24px;border-radius:10px;font-size:14px;opacity:0;transition:all .3s;pointer-events:none;z-index:9999;white-space:nowrap}
+#toast.err{background:#2d1e1e;border-color:var(--red);color:#ffd0d0}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <h1>✂ BarberPRO <span style="font-weight:400;font-size:1rem;color:var(--text2)">— Olá, {{ session.nome }}!</span></h1>
+    <div class="tabs">
+      <button class="tab on" onclick="showTab('agendar',this)">📅 Agendar</button>
+      <button class="tab"   onclick="showTab('meus',this)">🗒 Meus Agendamentos</button>
+      <button class="tab"   onclick="showTab('msg',this)">💬 Mensagens</button>
+    </div>
+  </div>
+
+  <!-- ══ AGENDAR ══ -->
+  <div class="pnl on" id="pnl-agendar">
+    <div class="ag-layout">
+      <div>
+        <!-- STEP 1: Barbearia -->
+        <div class="step">
+          <div class="step-hdr"><div class="step-num">1</div> Escolha a Barbearia</div>
+          <div class="step-body"><div class="chips" id="chips-barb"></div></div>
+        </div>
+        <!-- STEP 2: Serviços -->
+        <div class="step" id="step2" style="display:none">
+          <div class="step-hdr"><div class="step-num">2</div> Serviços — selecione um ou mais <span style="margin-left:auto;font-size:11px;color:var(--text3);font-weight:400">clique para adicionar/remover</span></div>
+          <div class="step-body"><div class="chips" id="chips-srv"></div></div>
+        </div>
+        <!-- STEP 3: Barbeiro -->
+        <div class="step" id="step3" style="display:none">
+          <div class="step-hdr"><div class="step-num">3</div> Escolha o Barbeiro</div>
+          <div class="step-body"><div class="chips" id="chips-barber"></div></div>
+        </div>
+        <!-- STEP 4: Data e Horário -->
+        <div class="step" id="step4" style="display:none">
+          <div class="step-hdr"><div class="step-num">4</div> Data e Horário <span style="margin-left:auto;font-size:11px;color:var(--text3);font-weight:400">✅ apenas horários livres</span></div>
+          <div class="step-body">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+              <input type="date" id="cli-data" onchange="buscarHorarios()">
+              <span id="dia-aviso" style="font-size:12px;color:var(--red)"></span>
+            </div>
+            <div id="h-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARRINHO -->
+      <div class="cart-box">
+        <div class="cart-hdr">🛒 Carrinho <span class="cart-badge" id="cart-qtd">0</span></div>
+        <div class="cart-body" id="cart-body"><div style="text-align:center;color:var(--text3);padding:30px 10px;font-size:13px">Selecione serviços para adicionar</div></div>
+        <div class="cart-total"><span>Total</span><span id="cart-total" style="color:var(--gold);font-family:monospace">R$ 0,00</span></div>
+        <div class="cart-dur">Duração estimada: <strong id="cart-dur">0 min</strong></div>
+        <div class="cart-foot">
+          <button class="btn-ok" id="btn-ok" onclick="confirmar()" disabled>✓ Confirmar Agendamento</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MEUS AGENDAMENTOS ══ -->
+  <div class="pnl" id="pnl-meus">
+    <div id="lista-ags"><div style="text-align:center;color:var(--text3);padding:50px">Carregando...</div></div>
+  </div>
+
+  <!-- ══ MENSAGENS ══ -->
+  <div class="pnl" id="pnl-msg">
+    <div class="chat-box">
+      <div class="chat-top">
+        <h3>💬 Falar com a Barbearia</h3>
+        <select class="chat-sel" id="msg-sel" onchange="trocarChat()">
+          <option value="">Selecione a barbearia...</option>
+        </select>
+      </div>
+      <div class="chat-msgs" id="chat-msgs">
+        <div style="text-align:center;color:var(--text3);padding:50px;font-size:13px">Selecione uma barbearia para começar</div>
+      </div>
+      <div class="chat-in">
+        <input type="text" id="msg-inp" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')enviar()">
+        <button class="btn-send" onclick="enviar()">Enviar ➤</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = v => 'R$ '+parseFloat(v||0).toFixed(2).replace('.',',');
+const hoje = () => new Date().toISOString().slice(0,10);
+
+const api = async (m,p,b) => {
+  const r = await fetch(p,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.erro||'Erro');
+  return d;
+};
+
+const toast = (msg,t='ok') => {
+  const el=$('toast'); el.textContent=msg; el.className=t==='err'?'err show':'show';
+  setTimeout(()=>el.className='',3200);
+};
+
+// ── ESTADO ──
+let barbearias=[], servicos=[], barbeiros=[];
+let selBarb=null, selBarbeiro=null, selData=null, selHorario=null;
+let cart=[];
+
+// ── TABS ──
+function showTab(id, btn) {
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  $('pnl-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='meus') carregarMeus();
+  if(id==='msg') initChat();
+}
+
+// ── INIT ──
+async function init() {
+  $('cli-data').min = hoje();
+  $('cli-data').value = hoje();
+  try {
+    barbearias = await api('GET','/api/barbearias');
+    const c = $('chips-barb');
+    if(!barbearias.length){ c.innerHTML='<span style="color:var(--text3)">Nenhuma barbearia disponível</span>'; return; }
+    c.innerHTML = '';
+    barbearias.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.innerHTML = `<strong>${b.nome}</strong>${b.endereco?`<br><span style="font-size:11px;color:var(--text3)">${b.endereco}</span>`:''}`;
+      btn.onclick = () => escolherBarbearia(b.id, btn);
+      c.appendChild(btn);
+    });
+  } catch(e){ toast(e.message,'err'); }
+}
+
+async function escolherBarbearia(id, btn) {
+  selBarb = barbearias.find(b=>b.id===id);
+  cart=[]; selBarbeiro=null; selData=null; selHorario=null;
+  renderCart();
+  document.querySelectorAll('#chips-barb .chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  $('step2').style.display='none';
+  $('step3').style.display='none';
+  $('step4').style.display='none';
+  try {
+    [servicos, barbeiros] = await Promise.all([
+      api('GET',`/api/barbearias/${id}/servicos`),
+      api('GET',`/api/barbearias/${id}/barbeiros`)
+    ]);
+    // Serviços
+    const cs = $('chips-srv'); cs.innerHTML='';
+    servicos.forEach(s => {
+      const btn2 = document.createElement('button');
+      btn2.className='chip'; btn2.id='cs-'+s.id;
+      btn2.innerHTML=`${s.nome} <span style="color:var(--gold);font-size:11px">R$${parseFloat(s.preco).toFixed(2)}</span> <span style="color:var(--text3);font-size:10px">${s.duracao_min}min</span>`;
+      btn2.onclick=()=>toggleCart(s.id, btn2);
+      cs.appendChild(btn2);
+    });
+    $('step2').style.display='';
+  } catch(e){ toast(e.message,'err'); }
+}
+
+function toggleCart(sid, btn) {
+  const s = servicos.find(x=>x.id===sid);
+  if(!s) return;
+  const idx = cart.findIndex(x=>x.id===sid);
+  if(idx>=0){ cart.splice(idx,1); btn.classList.remove('cart'); }
+  else { cart.push({id:s.id,nome:s.nome,preco:s.preco,dur:s.duracao_min||30}); btn.classList.add('cart'); }
+  renderCart();
+  if(cart.length>0) {
+    $('step3').style.display='';
+    const cb=$('chips-barber'); cb.innerHTML='';
+    barbeiros.forEach(b=>{
+      const bb=document.createElement('button'); bb.className='chip'; bb.id='cb-'+b.id;
+      bb.textContent=b.nome;
+      bb.onclick=()=>escolherBarbeiro(b.id,bb);
+      cb.appendChild(bb);
+    });
+  } else {
+    $('step3').style.display='none';
+    $('step4').style.display='none';
+  }
+}
+
+async function escolherBarbeiro(id, btn) {
+  selBarbeiro = barbeiros.find(b=>b.id===id);
+  document.querySelectorAll('#chips-barber .chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  $('step4').style.display='';
+  await buscarHorarios();
+}
+
+async function buscarHorarios() {
+  const data = $('cli-data').value;
+  if(!selBarb||!selBarbeiro||!data) return;
+  selData=data; selHorario=null;
+  const grid=$('h-grid');
+  grid.innerHTML='<span style="color:var(--text3);font-size:13px;display:flex;align-items:center;gap:8px"><span style="animation:spin 1s linear infinite;display:inline-block">⏳</span> Verificando horários disponíveis...</span>';
+  $('dia-aviso').textContent='';
+  const durTotal = cart.reduce((s,i)=>s+i.dur,0);
+  try {
+    const slots = await api('GET',`/api/barbearias/${selBarb.id}/horarios_disponiveis?barbeiro_id=${selBarbeiro.id}&data=${data}&duracao=${durTotal}`);
+    grid.innerHTML='';
+    if(!slots.length){
+      grid.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0;width:100%"><span style="font-size:24px">😔</span><span style="color:var(--text3);font-size:13px;text-align:center">Nenhum horário disponível neste dia.<br><span style="font-size:12px">Tente outra data ou outro barbeiro.</span></span></div>';
+      return;
+    }
+    // Agrupar slots por turno para melhor visualização
+    const manha = slots.filter(h => parseInt(h) < 12);
+    const tarde  = slots.filter(h => parseInt(h) >= 12 && parseInt(h) < 18);
+    const noite  = slots.filter(h => parseInt(h) >= 18);
+    const grupos = [
+      { label: '☀️ Manhã', items: manha },
+      { label: '🌤 Tarde', items: tarde },
+      { label: '🌙 Noite', items: noite },
+    ].filter(g => g.items.length > 0);
+    grupos.forEach(grupo => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'width:100%;margin-bottom:10px';
+      wrap.innerHTML = `<div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${grupo.label}</div>`;
+      const row = document.createElement('div');
+      row.className = 'h-grid'; row.style.marginTop = '0';
+      grupo.items.forEach(h => {
+        const btn = document.createElement('button');
+        btn.className = 'hslot'; btn.id = 'hs-'+h.replace(':','-');
+        btn.textContent = h;
+        btn.onclick = () => escolherHorario(h, btn);
+        row.appendChild(btn);
+      });
+      wrap.appendChild(row);
+      grid.appendChild(wrap);
+    });
+    // Injetar estilo de spin se não existir
+    if (!document.getElementById('spin-style')) {
+      const s = document.createElement('style');
+      s.id = 'spin-style';
+      s.textContent = '@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}';
+      document.head.appendChild(s);
+    }
+  } catch(e){ grid.innerHTML=`<span style="color:var(--red);font-size:13px">⚠ ${e.message}</span>`; }
+  renderCart();
+}
+
+function escolherHorario(h, btn) {
+  selHorario=h;
+  document.querySelectorAll('.hslot').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderCart();
+}
+
+function renderCart() {
+  const total=cart.reduce((s,i)=>s+parseFloat(i.preco),0);
+  const dur=cart.reduce((s,i)=>s+i.dur,0);
+  $('cart-qtd').textContent=cart.length;
+  $('cart-total').textContent=fmt(total);
+  $('cart-dur').textContent=dur+' min';
+  const body=$('cart-body');
+  if(!cart.length){
+    body.innerHTML='<div style="text-align:center;color:var(--text3);padding:30px 10px;font-size:13px">Selecione serviços para adicionar</div>';
+    $('btn-ok').disabled=true; return;
+  }
+  body.innerHTML=cart.map((item,i)=>`
+    <div class="cart-item">
+      <div><div class="ci-name">${item.nome}</div><div class="ci-dur">${item.dur} min</div></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="ci-price">${fmt(item.preco)}</span>
+        <button class="ci-del" onclick="remover(${i})" title="Remover">×</button>
+      </div>
+    </div>`).join('');
+  $('btn-ok').disabled=!(selBarbeiro&&selData&&selHorario&&cart.length>0);
+}
+
+function remover(i){
+  const sid=cart[i]?.id;
+  cart.splice(i,1);
+  if(sid) { const el=document.getElementById('cs-'+sid); if(el) el.classList.remove('cart'); }
+  renderCart();
+  if(!cart.length){ $('step3').style.display='none'; $('step4').style.display='none'; }
+}
+
+async function confirmar() {
+  if(!selBarb||!selBarbeiro||!selData||!selHorario||!cart.length) return;
+  const btn=$('btn-ok'); btn.disabled=true; btn.textContent='Confirmando...';
+  const itens=[]; let [_h,_m]=selHorario.split(':').map(Number); let minutos=_h*60+_m;
+  for(const item of cart){
+    const hh=String(Math.floor(minutos/60)).padStart(2,'0');
+    const mm=String(minutos%60).padStart(2,'0');
+    itens.push({barbearia_id:selBarb.id,barbeiro_id:selBarbeiro.id,servico_id:item.id,data_hora:`${selData} ${hh}:${mm}`});
+    minutos+=item.dur;
+  }
+  try {
+    await api('POST','/api/clientes/agendamentos',{itens});
+    toast(`✅ ${cart.length} agendamento(s) confirmado(s)!`);
+    cart=[]; selBarbeiro=null; selData=null; selHorario=null;
+    document.querySelectorAll('.chip.cart,.chip.on').forEach(b=>b.classList.remove('cart','on'));
+    $('step2').style.display='none'; $('step3').style.display='none'; $('step4').style.display='none';
+    renderCart();
+  } catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled=false; btn.textContent='✓ Confirmar Agendamento'; }
+}
+
+// ── MEUS AGENDAMENTOS ──
+const icons={pendente:'🕐',confirmado:'✅',concluido:'✂',cancelado:'✕'};
+const labels={pendente:'Pendente',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
+
+async function carregarMeus(){
+  const el=$('lista-ags');
+  el.innerHTML='<div style="text-align:center;color:var(--text3);padding:40px">Carregando...</div>';
+  try{
+    const ags=await api('GET','/api/clientes/agendamentos');
+    if(!ags.length){ el.innerHTML='<div style="text-align:center;color:var(--text3);padding:40px">Nenhum agendamento encontrado</div>'; return; }
+    el.innerHTML=ags.map(a=>`
+      <div class="ag-card">
+        <div class="ag-ico">${icons[a.status]||'📅'}</div>
+        <div class="ag-info">
+          <div class="ag-title">${a.barbearia_nome} — ${a.servico_nome}</div>
+          <div class="ag-sub">Barbeiro: ${a.barbeiro_nome} · ${a.data_hora.slice(0,10)} ${a.data_hora.slice(11,16)} · ${fmt(a.valor)}</div>
+        </div>
+        <span class="badge ${a.status}">${labels[a.status]||a.status}</span>
+      </div>`).join('');
+  } catch(e){ el.innerHTML=`<div style="color:var(--red);padding:20px">${e.message}</div>`; }
+}
+
+let chatBid=null;
+let _chatPoll=null;
+
+async function initChat(){
+  const sel=$('msg-sel');
+  if(sel.options.length<=1 && barbearias.length){
+    barbearias.forEach(b=>sel.innerHTML+=`<option value="${b.id}">${b.nome}</option>`);
+  }
+}
+
+async function trocarChat(){
+  chatBid=$('msg-sel').value;
+  if(_chatPoll){clearInterval(_chatPoll);_chatPoll=null;}
+  if(!chatBid) return;
+  await carregarChat();
+  _chatPoll=setInterval(carregarChat,5000);
+}
+
+async function carregarChat(){
+  if(!chatBid) return;
+  const box=$('chat-msgs');
+  try{
+    const msgs=await api('GET',`/api/mensagens/${chatBid}`);
+    const noFundo=box.scrollHeight-box.scrollTop<=box.clientHeight+40;
+    box.innerHTML=msgs.map(m=>{
+      const mine=m.tipo_remetente==='cliente';
+      return `<div style="display:flex;justify-content:${mine?'flex-end':'flex-start'}">
+        <div class="msg-bubble" style="background:${mine?'rgba(140,91,255,.25)':'var(--bg3)'};border:1px solid ${mine?'rgba(196,125,255,.4)':'var(--border)'};border-radius:${mine?'16px 16px 4px 16px':'16px 16px 16px 4px'}">
+          ${m.texto}<div class="msg-time">${m.enviado_em?.slice(11,16)||''}</div>
+        </div>
+      </div>`;
+    }).join('') || '<div style="text-align:center;color:var(--text3);padding:40px;font-size:13px">Sem mensagens ainda. Diga olá! 👋</div>';
+    if(noFundo) box.scrollTop=box.scrollHeight;
+    api('POST',`/api/mensagens/${chatBid}/marcar_lida`,{}).catch(()=>{});
+  } catch(e){ box.innerHTML=`<div style="color:var(--red);padding:20px">${e.message}</div>`; }
+}
+
+async function enviar(){
+  const inp=$('msg-inp'); const txt=inp.value.trim();
+  if(!txt||!chatBid) return;
+  try{ await api('POST',`/api/mensagens/${chatBid}`,{texto:txt}); inp.value=''; await carregarChat(); }
+  catch(e){ toast(e.message,'err'); }
+}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+{% endblock %}
